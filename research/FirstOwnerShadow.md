@@ -4,7 +4,7 @@
 
 ## Exact anchored specification
 
-Fix `n ≥ 2`. Select offset 0 and inspect offsets `a = 1, ..., n-1` increasingly. Include `a` iff `gcd(n-a, n-b)=1` for every previously included `b`. The Lean predicate `AnchoredHistory n A` states: 0 is present, all selected offsets are less than `n`, distinct selected offsets have coprime translates, and every candidate compatible with all earlier selected offsets is included. Unlike a free blocker graph, its greedy closure refers to the actual earlier selected offsets.
+Fix `n ≥ 2`. Select offset 0 and inspect offsets `a = 1, ..., n-1` increasingly. Include `a` iff `gcd(n-a, n-b)=1` for every previously included `b`. The Lean predicate `AnchoredHistory n A` states: 0 is present, all selected offsets are less than `n`, distinct selected offsets have coprime translates, and every candidate compatible with all earlier selected offsets is included. Unlike a free blocker graph, its greedy closure refers to the actual earlier selected offsets. The new recursive executable `scan n n`, identified definitionally with `greedyOffsets n`, satisfies `AnchoredHistory n (greedyOffsets n)` for **every `n>0`** by the proved `scan_invariant` induction and `greedyOffsets_history` theorem. Thus the entire later-owner analysis applies to the actual algorithm without an unproved semantic transfer.
 
 ## Certified first-owner sieve
 
@@ -22,7 +22,7 @@ gcd(n-1,a-1) > 1  ==>  a is excluded.
 
 This is `ownerShadow`. The more general `residueShadow` proves that **any integer `p>1` dividing both `n-1` and `a-1` excludes `a`**. Primality of `p` is unnecessary.
 
-The corollary `elevenRejectedOnProgression` is an unconditional *infinite family*: every anchored history at every `n=5k+1` with `k≥3` excludes offset 11, because 5 divides both `n-1` and 10. No probabilistic, CRT, sieve or asymptotic lemma is imported.
+The corollary `elevenRejectedOnProgression` is an unconditional *infinite family*: every anchored history at every `n=5k+1` with `k≥3` excludes offset 11, because 5 divides both `n-1` and 10. Crucially, `elevenRejectedExecutable` now proves the exact same exclusion for the canonical executable `greedyOffsets (5*k+1)`, with *no* history hypothesis. No probabilistic, CRT, sieve or asymptotic lemma is imported.
 
 ## Falsifiers and hard boundaries (Lean `decide`)
 
@@ -50,6 +50,6 @@ Lean run on the exact local source using `leanprover/lean4:v4.36.0`:
 lean -DwarningAsError=true research/FirstOwnerShadow.lean
 ```
 
-Exit 0; no `sorry`, `admit`, `native_decide`, or custom axioms. Ten `#print axioms` checks use only `propext`, `Classical.choice`, and `Quot.sound` or subsets thereof. The source imports only `Init`, and does not touch `Challenge`, `Comparator`, or external analytic dependencies.
+Exit 0; no `sorry`, `admit`, `native_decide`, or custom axioms. Fourteen `#print axioms` checks use only `propext`, `Classical.choice`, and `Quot.sound` or subsets thereof. The exact Lean-checked source SHA-256 is `cff0ff95bf59fac024faca7da39809bd78ed181a459a191c65ddf5c40b37e173`. The source imports only `Init`, and does not touch `Challenge`, `Comparator`, or external analytic dependencies.
 
-**Exact next Lean bridge:** formalize the written first-band theorem using prime divisibility, and prove that the executable `greedyOffsets` satisfies `AnchoredHistory` for every `n≥1`. These are not inferred from the finite `decide` checks. **Exact asymptotic wall:** control all later owners jointly and uniformly at the *same endpoint*. A one-owner congruence shadow, even one excluding whole residue classes, gives neither divergence nor a bounded-full-sum construction.
+**Exact next Lean bridge:** formalize the written first-band theorem using prime divisibility (the executable-scan/historical-semantic bridge is **now discharged**, not inferred from finite `decide` checks). **Exact asymptotic wall:** control all later owners jointly and uniformly at the *same endpoint*. A one-owner congruence shadow, even one excluding whole residue classes, gives neither divergence nor a bounded-full-sum construction.
