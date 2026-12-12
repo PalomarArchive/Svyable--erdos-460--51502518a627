@@ -38,7 +38,8 @@ def correlationModulus (T : Finset ℕ) : ℕ := ∏ p ∈ T, p
 theorem correlationBase_nonneg {p : ℕ} (hp : p.Prime) :
     0 ≤ correlationBase p := by
   have hpR : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
-  have hsq : (1 : ℝ) ≤ ((p : ℝ) - 1) ^ 2 := by nlinarith
+  have hsq : (1 : ℝ) ≤ ((p : ℝ) - 1) ^ 2 := by
+    nlinarith [sq_nonneg ((p : ℝ) - 2)]
   have hsqpos : (0 : ℝ) < ((p : ℝ) - 1) ^ 2 := by linarith
   have hdiv : 1 / ((p : ℝ) - 1) ^ 2 ≤ (1 : ℝ) :=
     (div_le_one hsqpos).2 hsq
@@ -80,7 +81,10 @@ theorem correlation_prime_prod_dvd_iff (T : Finset ℕ) (n : ℕ)
       apply Nat.coprime_prod_right_iff.mpr
       intro q hq
       exact (Nat.coprime_primes hp' (hT q hq)).mpr
-        (fun he => hnot (he ▸ hq))
+        (by
+          intro he
+          subst q
+          exact hnot hq)
     rw [Finset.prod_insert hnot]
     constructor
     · intro h q hq

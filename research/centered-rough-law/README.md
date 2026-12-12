@@ -3,9 +3,10 @@
 This package isolates the finite arithmetic part of the centered rough-sieve
 argument in Erdős #460 / #1210. It is not a resolution of either main
 conjecture, and it claims no new mathematical priority for the prefix/Abel
-mechanism. The same written mechanism already occurs in this repository's
-research/FullVarianceLogShells.md, research/ShortIntervalsAndProperTail.md,
-and research/RoughCenteredFluctuations.md. Eric Li's
+mechanism. The signed-prefix and Abel mechanism already occurs in this repository's
+research/FullVarianceLogShells.md; research/ShortIntervalsAndProperTail.md
+extends its transfer. research/RoughCenteredFluctuations.md contains an
+earlier centered-limit argument by a different fluctuation method. Eric Li's
 [arXiv:2606.17955v1](https://arxiv.org/abs/2606.17955v1), Lemma 4.6,
 is an external source for the divisor expansion.
 
