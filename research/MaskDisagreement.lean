@@ -158,12 +158,28 @@ theorem stable_edge_gap {n p x : ℕ} {P Q : ℕ → Prop} {A B : Finset ℕ}
 
 /-- An observable upper certificate U for actual owners controls the
 only seed class: omitted-prime conflicts with an earlier member of U. -/
-def Risk (P Q : ℕ → Prop) (U : Finset ℕ) (x : ℕ) : Prop :=
-  ∃ y ∈ U, x < y ∧ ∃ p, p.Prime ∧ Q p ∧ ¬ P p ∧ p ∣ x ∧ p ∣ y
+def OwnerEnvelope (Q : ℕ → Prop) (A : Finset ℕ) (U : ℕ → Finset ℕ) : Prop :=
+  ∀ p, p.Prime → Q p → ∀ y ∈ A, p ∣ y → y ∈ U p
+
+def Risk (P Q : ℕ → Prop) (U : ℕ → Finset ℕ) (x : ℕ) : Prop :=
+  ∃ p, p.Prime ∧ Q p ∧ ¬ P p ∧ p ∣ x ∧ ∃ y ∈ U p, x < y ∧ p ∣ y
+
+/-- An ordinary upper peeling set is the constant-envelope special case. -/
+theorem uniform_envelope {Q : ℕ → Prop} {A U : Finset ℕ} (h : A ⊆ U) :
+    OwnerEnvelope Q A (fun _ ↦ U) := by
+  intro p hp hq y hy hpy
+  exact h hy
+
+/-- Prime-specific deadline supports may refine any upper envelope
+without increasing its omitted-prime risk. -/
+theorem risk_mono {P Q : ℕ → Prop} {U V : ℕ → Finset ℕ} {x : ℕ}
+    (h : ∀ p, U p ⊆ V p) (hx : Risk P Q U x) : Risk P Q V x := by
+  obtain ⟨p,hp,hQ,hP,hpx,y,hy,hxy,hpy⟩ := hx
+  exact ⟨p,hp,hQ,hP,hpx,y,h p hy,hxy,hpy⟩
 
 theorem unexplained_has_stable_edge {n x : ℕ} {P Q : ℕ → Prop}
-    {A B U : Finset ℕ} (hA : MaskGreedy n Q A) (hB : MaskGreedy n P B)
-    (hU : A ⊆ U)
+    {A B : Finset ℕ} {U : ℕ → Finset ℕ} (hA : MaskGreedy n Q A) (hB : MaskGreedy n P B)
+    (hU : OwnerEnvelope Q A U)
     (hx : (x ∈ A ∧ x ∉ B) ∨ (x ∈ B ∧ x ∉ A ∧ ¬ Risk P Q U x)) :
     ∃ p, StableEdge P A B x p := by
   classical
@@ -175,7 +191,7 @@ theorem unexplained_has_stable_edge {n x : ℕ} {P Q : ℕ → Prop}
     obtain ⟨y,hy,hxy,p,hp,hpQ,hpx,hpy⟩ := reject_witness hA hi.1 hi.2.1 ha
     have hpP : P p := by
       by_contra hnp
-      exact hsafe ⟨y,hU hy,hxy,p,hp,hpQ,hnp,hpx,hpy⟩
+      exact hsafe ⟨p,hp,hpQ,hnp,hpx,y,hU p hp hpQ y hy hpy,hxy,hpy⟩
     exact ⟨p,hp,hpP,y,hxy,hpx,hpy,Or.inr ⟨hb,hy⟩⟩
 
 theorem disagreement_after_cutoff {n K x : ℕ} {P Q : ℕ → Prop}
@@ -236,15 +252,15 @@ theorem stable_weight_budget {n K : ℕ} {P Q : ℕ → Prop} {A B E R : Finset 
     _ = ∑ p ∈ E.image f, cap K p := (Finset.sum_image hinj).symm
     _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ ↦ by unfold cap; positivity)
 
-noncomputable def unexplained (P Q : ℕ → Prop) (U A B : Finset ℕ) : Finset ℕ := by
+noncomputable def unexplained (P Q : ℕ → Prop) (U : ℕ → Finset ℕ) (A B : Finset ℕ) : Finset ℕ := by
   classical
   exact (A \ B) ∪ ((B \ A).filter (fun x ↦ ¬ Risk P Q U x))
 
 /-- Exact simultaneous error budget on the same endpoint. -/
-theorem unexplained_budget {n K : ℕ} {P Q : ℕ → Prop} {A B U R : Finset ℕ}
+theorem unexplained_budget {n K : ℕ} {P Q : ℕ → Prop} {A B R : Finset ℕ} {U : ℕ → Finset ℕ}
     (hA : MaskGreedy n Q A) (hB : MaskGreedy n P B) (hPQ : ∀ p, P p → Q p)
     (hsmall : ∀ p, p.Prime → p ≤ K → P p)
-    (hU : A ⊆ U) (hR : ∀ p, p.Prime → P p → p ∈ R) :
+    (hU : OwnerEnvelope Q A U) (hR : ∀ p, p.Prime → P p → p ∈ R) :
     weight n (unexplained P Q U A B) ≤ ∑ p ∈ R, cap K p := by
   classical
   have hx : ∀ x ∈ unexplained P Q U A B,
@@ -284,16 +300,16 @@ private theorem weight_le_add_diff (n : ℕ) (A B : Finset ℕ) :
   have hle := weight_mono (n := n) (show A ∩ B ⊆ B from fun _ hx ↦ (Finset.mem_inter.mp hx).2)
   linarith
 
-noncomputable def risky (P Q : ℕ → Prop) (U B : Finset ℕ) : Finset ℕ := by
+noncomputable def risky (P Q : ℕ → Prop) (U : ℕ → Finset ℕ) (B : Finset ℕ) : Finset ℕ := by
   classical
   exact B.filter (Risk P Q U)
 
 /-- Mask transfer with a computable risk upper envelope U. Neither
 the upper nor lower weight is evaluated at a different endpoint. -/
-theorem masked_sandwich {n K : ℕ} {P Q : ℕ → Prop} {A B U R : Finset ℕ}
+theorem masked_sandwich {n K : ℕ} {P Q : ℕ → Prop} {A B R : Finset ℕ} {U : ℕ → Finset ℕ}
     (hA : MaskGreedy n Q A) (hB : MaskGreedy n P B) (hPQ : ∀ p, P p → Q p)
     (hsmall : ∀ p, p.Prime → p ≤ K → P p)
-    (hU : A ⊆ U) (hR : ∀ p, p.Prime → P p → p ∈ R) :
+    (hU : OwnerEnvelope Q A U) (hR : ∀ p, p.Prime → P p → p ∈ R) :
     weight n B - weight n (risky P Q U B) - (∑ p ∈ R, cap K p) ≤ weight n A ∧
     weight n A ≤ weight n B + (∑ p ∈ R, cap K p) := by
   classical
@@ -421,10 +437,10 @@ theorem actual_weight_insert_anchor {n : ℕ} {A : Finset ℕ}
 
 /-- Original anchored #460 sum, not merely the masked-rule analogue.
 The risk certificate may use any proved upper set containing all owners. -/
-theorem actual_cutoff_sandwich {n K : ℕ} {A B U : Finset ℕ}
+theorem actual_cutoff_sandwich {n K : ℕ} {A B : Finset ℕ} {U : ℕ → Finset ℕ}
     (hn : 0 < n) (hA : Greedy true n A)
     (hB : MaskGreedy n (fun p ↦ p ≤ K) B)
-    (hU : insert n A ⊆ U) :
+    (hU : OwnerEnvelope (fun _ ↦ True) (insert n A) U) :
     weight n B - weight n (risky (fun p ↦ p ≤ K) (fun _ ↦ True) U B) -
         (((Finset.Icc 2 K).filter Nat.Prime).card : ℝ) / ((K+1 : ℕ) : ℝ) ≤ weight n A ∧
     weight n A ≤ weight n B +
@@ -459,6 +475,8 @@ theorem fixture_gain : StableEdge (fun p ↦ p ≤ 3) full20 mask20 9 3 ∧
 #print axioms prefix_agree
 #print axioms stable_edge_unique
 #print axioms stable_edge_gap
+#print axioms uniform_envelope
+#print axioms risk_mono
 #print axioms unexplained_has_stable_edge
 #print axioms disagreement_after_cutoff
 #print axioms stable_weight_budget
