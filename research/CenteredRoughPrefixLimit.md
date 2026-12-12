@@ -1,8 +1,25 @@
 # Centered rough-prefix law: written proof candidate (2026-12-12)
 
 Status: WRITTEN, not Lean-verified, no priority claim or registry submission.
-AI-assisted derivation for the Svyable research program. A distinct refinement
+AI-assisted derivation for the Svyable research program. An auxiliary refinement
 of the existing rough-prefix bridge, not an answer to pointwise #460.
+
+
+## Scope correction from the finite-kernel audit
+
+The earlier repository notes `RoughCenteredFluctuations.md` and
+`FullVarianceLogShells.md` already contain centered convergence and a
+stronger exact CRT row-sign mechanism. In particular the latter gives
+tail variance at most the sum of reciprocal squares in the Haar model.
+The logarithmic-tail sandwich below is an auxiliary argument; it is not
+new ownership of centered convergence or a new strongest L2 bound.
+
+The current formal work is the finite bracketing theorem and normalized
+divisor-row theorem in `CenteredBracketing.lean` and
+`ExactSieveRows.lean`. Their standalone project is
+`research/centered-rough`. The actual CRT instantiation, infinite
+limit, and pointwise exceptional-endpoint argument remain separate
+formalization obligations. No priority or full-#460 claim is made.
 
 ## Exact statements
 
