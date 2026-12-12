@@ -1,0 +1,57 @@
+name: First residue cofactor descent
+on:
+  pull_request:
+    paths:
+      - 'research/FirstResidueDescent.lean'
+      - 'research/FirstResidueDescent.md'
+      - 'research/check_first_residue_descent.py'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/first-residue-descent.yml'
+      - 'lean-toolchain'
+  push:
+    paths:
+      - 'research/FirstResidueDescent.lean'
+      - 'research/FirstResidueDescent.md'
+      - 'research/check_first_residue_descent.py'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/first-residue-descent.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  finite-lean-and-replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install repository-pinned Lean
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+      - name: Compile exact source, check axioms, replay kernel
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          lean -DwarningAsError=true -o "$tmp/AcquisitionFixedPoint.olean" research/AcquisitionFixedPoint.lean > "$tmp/parent-axioms.txt"
+          LEAN_PATH="$tmp" lean -DwarningAsError=true -o "$tmp/FirstResidueDescent.olean" research/FirstResidueDescent.lean | tee "$tmp/axioms.txt"
+          LEAN_PATH="$tmp" leanchecker -v FirstResidueDescent
+          python3 - "$tmp/axioms.txt" <<'PY'
+          import re, sys
+          text = open(sys.argv[1], encoding="utf8").read()
+          rows = re.findall(r"depends on axioms: \[([^\]]*)\]", text)
+          if len(rows) != 6:
+              raise SystemExit(f"Expected 6 theorem audits, found {len(rows)}")
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for row in rows:
+              axioms = {x.strip() for x in row.split(",")}
+              if not axioms <= allowed:
+                  raise SystemExit(f"Nonstandard axiom: {axioms - allowed}")
+          PY
+      - name: Independent GCD scan and falsifier fixtures
+        run: |
+          set -euo pipefail
+          python3 research/check_first_residue_descent.py
+          python3 -O research/check_first_residue_descent.py
