@@ -86,4 +86,54 @@ def main():
     print(f'PASS {scans} exhaustive residue endpoints; {boxes} locked-cover boxes; 42 square-shell boundaries; max box {largest}')
 
 
-if __name__=='__main__': main()
+def tail_and_height_controls():
+    # Independent factor-incidence scan and exact rational tail checks.
+    limit=4096
+    factors=[[] for _ in range(limit+1)]
+    for p in range(2,limit+1):
+        if not factors[p]:
+            for m in range(p,limit+1,p):
+                factors[m].append(p)
+    factor_cases=0
+    for A in range(2,65):
+        for m in range(1,A*A):
+            prime=(factors[m]==[m])
+            require(m==1 or prime or any(p<A for p in factors[m]),
+                    ('strict square split',A,m))
+            factor_cases+=1
+    require(not any(p<2 for p in factors[4]),'strict-square falsifier')
+    require(any(p<3 for p in factors[4]),'strict-square positive')
+    worst=(Fraction(0),None)
+    for n in range(2,2049):
+        used=set(factors[n]); B=[0]
+        for a in range(1,n):
+            ps=factors[n-a]
+            if used.isdisjoint(ps):
+                B.append(a); used.update(ps)
+        if n<=64 or isqrt(n)**2==n:
+            require(tuple(B)==scan(n,n-1),('independent factor/gcd replay',n))
+        D=isqrt(n-1); A=D+1
+        composite=[a for a in B if a>=A and n-a>1 and factors[n-a]!=[n-a]]
+        labels=[min(factors[n-a]) for a in composite]
+        require(all(p<A for p in labels) and len(labels)==len(set(labels)),
+                ('small-prime injection',n,composite,labels))
+        require(len(composite)<=len(primes(D)),('prime budget',n,D))
+        tail=sum((Fraction(1,a) for a in B if a>=A),Fraction(0))
+        require(tail<3,('full tail bound finite control',n,tail))
+        if tail>worst[0]: worst=(tail,n)
+    B19=scan(19,4); B21=scan(21,4)
+    require(B19==(0,1,2) and B21==(0,1,2,4),'coordinate anchoring witness')
+    w19=sum((Fraction(1,a) for a in B19 if a),Fraction(0))
+    w21=sum((Fraction(1,a) for a in B21 if a),Fraction(0))
+    require(w19==Fraction(3,2) and w21==Fraction(7,4),'coordinate costs')
+    require(16<19<21<=25 and 19%2==21%2 and 19%3==1 and 21%3==0,
+            'same-shell single-coordinate change')
+    print(f'PASS {factor_cases} strict-square factor cases; 2047 complete histories; '
+          f'small-prime injections and rational tail controls; '
+          f'anchor-coordinate falsifier 19->21: {w19}->{w21}; '
+          f'max tested tail {worst[0]} at n={worst[1]}')
+
+
+if __name__=='__main__':
+    main()
+    tail_and_height_controls()

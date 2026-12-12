@@ -12,9 +12,13 @@ on:
       - '.github/workflows/crt-cover-shell.yml'
 permissions:
   contents: read
+concurrency:
+  group: crt-cover-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,41 +28,9 @@ jobs:
           set -euo pipefail
           curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.36.0
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Fresh pinned source and axiom audit
+      - name: Fresh pinned finite closure and independent replay
         run: |
           set -euo pipefail
           git rev-parse HEAD
           test "$(cat lean-toolchain)" = leanprover/lean4:v4.36.0
-          mkdir -p "$RUNNER_TEMP/proof"
-          cp research/AcquisitionFixedPoint.lean "$RUNNER_TEMP/proof/"
-          cp research/crt-cover-shell/CRTCoverShell.lean "$RUNNER_TEMP/proof/"
-          cd "$RUNNER_TEMP/proof"
-          export LEAN_PATH="$PWD"
-          lean -DwarningAsError=true -o AcquisitionFixedPoint.olean AcquisitionFixedPoint.lean
-          lean -DwarningAsError=true CRTCoverShell.lean | tee "$RUNNER_TEMP/crt-cover.log"
-          python3 - <<'PY'
-          import os,re
-          from pathlib import Path
-          text=Path('CRTCoverShell.lean').read_text()
-          if re.search(r'\b(sorry|admit|sorryAx)\b',text):
-              raise SystemExit('admission token')
-          log=Path(os.environ['RUNNER_TEMP'],'crt-cover.log').read_text()
-          prefix=r'Erdos460\.Acquisition\.CRTCover\.'
-          rows=dict(re.findall(r"'"+prefix+r"(\w+)' depends on axioms: \[([^\]]*)\]",log))
-          for key in re.findall(r"'"+prefix+r"(\w+)' does not depend on any axioms",log):
-              rows[key]=''
-          expected={'dvd_sub_iff_residue','common_prime_le_gap','prefix_iff_mask',
-                    'locked_box_replay','release_coordinate','prefixCost_congr',
-                    'low_cost_iff_mask','shell_low_cost_iff','small_safe',
-                    'even_control','odd_control','genuine_perturbation','zero_boundary'}
-          if set(rows)!=expected:
-              raise SystemExit(f'axiom receipt mismatch {set(rows)^expected}')
-          for key,ax in rows.items():
-              if set(filter(None,map(str.strip,ax.split(','))))-{'propext','Classical.choice','Quot.sound'}:
-                  raise SystemExit(f'nonstandard axioms {key}: {ax}')
-          PY
-      - name: Independent exact residue and gcd replay
-        run: |
-          set -euo pipefail
-          python3 research/crt-cover-shell/replay.py
-          python3 -O research/crt-cover-shell/replay.py
+          python3 research/crt-cover-shell/verify.py

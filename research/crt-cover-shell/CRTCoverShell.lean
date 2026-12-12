@@ -249,4 +249,54 @@ theorem zero_boundary (n : Nat) (hn : 0 < n) (w : Nat → Nat) :
 #print axioms genuine_perturbation
 #print axioms zero_boundary
 
+/-- The actual rational reciprocal prefix, with no scaling convention. -/
+theorem harmonic_prefix_congr {B S : Nat → Prop} (D : Nat)
+    (h : ∀ d, d ≤ D → (B d ↔ S d)) :
+    greedyCost (D+1) B = greedyCost (D+1) S := by
+  classical
+  unfold greedyCost
+  apply congrArg harmonic
+  unfold greedySupport
+  apply List.filter_congr
+  intro d hd
+  have hdD := List.mem_range.mp hd
+  have he := h d (by omega)
+  simp [he]
+
+/-- Exact rational cost on the same endpoint, directly using the parent sum. -/
+theorem harmonic_prefix_iff_mask {n D : Nat} {S : Nat → Prop}
+    (C : Rat) (hG : Greedy n S) (hD : D < n) :
+    greedyCost (D+1) S ≤ C ↔
+      ∃ B : Nat → Prop, greedyCost (D+1) B ≤ C ∧
+        Safe D B (fun p => n % p) ∧ Covers D B (fun p => n % p) := by
+  constructor
+  · intro hc
+    exact ⟨S,hc,(prefix_iff_mask hG hD).mp (fun _ _ => Iff.rfl)⟩
+  · rintro ⟨B,hc,hsafe,hcover⟩
+    have he := harmonic_prefix_congr D
+      ((prefix_iff_mask hG hD).mpr ⟨hsafe,hcover⟩)
+    rwa [he] at hc
+
+/-- Square-shell feasibility for the unscaled rational reciprocal sum. -/
+theorem harmonic_shell_low_cost_iff (D : Nat) (C : Rat) :
+    (∃ n, D*D+1 ≤ n ∧ n ≤ (D+1)*(D+1) ∧ D < n ∧
+      greedyCost (D+1) (selected n) ≤ C) ↔
+    (∃ n, ∃ B : Nat → Prop,
+      D*D+1 ≤ n ∧ n ≤ (D+1)*(D+1) ∧ D < n ∧
+      greedyCost (D+1) B ≤ C ∧ Safe D B (fun p => n % p) ∧
+      Covers D B (fun p => n % p)) := by
+  constructor
+  · rintro ⟨n,hlo,hhi,hD,hc⟩
+    obtain ⟨B,hB,hs,hc'⟩ :=
+      (harmonic_prefix_iff_mask C (selected_greedy n) hD).mp hc
+    exact ⟨n,B,hlo,hhi,hD,hB,hs,hc'⟩
+  · rintro ⟨n,B,hlo,hhi,hD,hB,hs,hc⟩
+    exact ⟨n,hlo,hhi,hD,
+      (harmonic_prefix_iff_mask C (selected_greedy n) hD).mpr ⟨B,hB,hs,hc⟩⟩
+
+#print axioms harmonic_prefix_congr
+#print axioms harmonic_prefix_iff_mask
+#print axioms harmonic_shell_low_cost_iff
+
+
 end Erdos460.Acquisition.CRTCover
