@@ -12,6 +12,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: weighted-hall-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -24,9 +27,13 @@ jobs:
         with:
           build: false
           test: false
-      - name: Compile exact finite theorem and audit axioms
-        run: |
-          set -euo pipefail
-          git rev-parse HEAD
-          lake env lean -DwarningAsError=true research/weighted-hall/WeightedHall.lean | tee hall-audit.log
-          python3 research/weighted-hall/audit.py hall-audit.log
+      - name: Compile exact source and run independent replays
+        env:
+          ERDOS460_AUDIT_DIR: ${{ runner.temp }}/weighted-hall-evidence
+        run: bash research/weighted-hall/check.sh
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weighted-hall-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/weighted-hall-evidence
