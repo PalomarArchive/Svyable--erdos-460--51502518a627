@@ -1,0 +1,13 @@
+import CenteredRough
+
+#print axioms Erdos460.CenteredRough.primeCorrelation_expansion
+#print axioms Erdos460.CenteredRough.correlationCoefficient_mass
+#print axioms Erdos460.CenteredRough.primeCorrelation_prefix_defect
+#print axioms Erdos460.CenteredRough.primeCorrelation_prefix_le
+#print axioms Erdos460.CenteredRough.primeCorrelation_prefix_eq_of_primes_dvd
+#print axioms Erdos460.CenteredRough.primeCorrelation_prefix_range_le
+#print axioms Erdos460.CenteredRough.weighted_prime_row_nonpos
+#print axioms Erdos460.CenteredRough.prime_offDiagonal_nonpos
+#print axioms Erdos460.CenteredRough.roughEvent_probability
+#print axioms Erdos460.CenteredRough.roughEvent_joint_probability
+#print axioms Erdos460.CenteredRough.roughDensity_antitone
