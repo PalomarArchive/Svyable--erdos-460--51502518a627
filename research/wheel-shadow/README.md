@@ -35,12 +35,14 @@ Residual: a height-sensitive argument on the SAME endpoints must force diverging
 
 [SQUARE_TAIL.md](SQUARE_TAIL.md) proves the **written analytic falsifier**: each fixed mask admits even-square completions with arbitrarily large full tails, and an explicit diagonal has growing cutoffs, prefix weight below 3/2, and tail weight exceeding j. This disproves a uniform full-sum bound inferred only from the mask and square shape. The original fixed multiplier 3M+1 remains a separate unresolved construction. The positive signed-wheel mechanism is credited to PR123 and the exact signed prefix to PR162; neither unmerged branch is imported.
 
+[LockedGateObstruction.lean](LockedGateObstruction.lean) adds six audited declarations proving the exact limitation at the original fixed family: for every M>=2 the positive-shift wheel certificate is impossible at s_M=2Q_M^2. Its period factors into s_M*(3M)*(3M+2); the candidate prime is too large to divide it, with M=3 handled by the missing wheel prime 5. This rules out the certificate, not the selections: offset 19 is checked as selected at n=392 and n=800. M=1 is a positive boundary exception.
+
 The new independent replay uses actual integer gcds for five completions, checks each missing-hypothesis minimum, and includes a perturbation preserving the small mask while breaking the larger wheel. It computes the complete n=8 falsifier, S(8)=176/105>3/2. Huge endpoints are finite-prefix checks only.
 
 ## Reproduction
 
     bash research/wheel-shadow/check.sh
 
-Builds the exact dependency and both modules with warnings fatal and no external Mathlib package. Audits all thirty-four named declarations against only propext, Classical.choice, Quot.sound; checks source for admissions/custom axioms. Python exact factor-owner scan over n=2..1500, independent gcd-scan crosschecks and normal/optimized replay, plus kernel-decidable small prefix fixtures. Five huge mask endpoints: prefix scans only, not full tails. First unfiltered common witness n=44; first actual contracted pair beyond physical spacing n=1248; first two-row sweep n=40; first positive-owner-only feasible sweep n=41; first both anchor-only n=45. Minima are for the enumerated wheel family and respective predicates, not arbitrary variants.
+Builds the exact dependency and all three modules with warnings fatal and no external Mathlib package. Audits all forty named declarations against only propext, Classical.choice, Quot.sound; checks source for admissions/custom axioms. Python exact factor-owner scan over n=2..1500, independent gcd-scan crosschecks and normal/optimized replay, plus kernel-decidable small prefix fixtures. Five huge mask endpoints: prefix scans only, not full tails. First unfiltered common witness n=44; first actual contracted pair beyond physical spacing n=1248; first two-row sweep n=40; first positive-owner-only feasible sweep n=41; first both anchor-only n=45. Minima are for the enumerated wheel family and respective predicates, not arbitrary variants.
 
 Exact-head Actions checks out the PR head SHA (not the synthetic merge commit). No merge or upstream submission.

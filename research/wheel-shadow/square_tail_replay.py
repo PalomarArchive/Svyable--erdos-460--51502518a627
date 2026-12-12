@@ -121,9 +121,35 @@ def small_full_sum():
     return dict(n=8,selected=chosen,full_mass=str(full),prefix_mass='4/3')
 
 
+
+def locked_gate_controls():
+    rows = []
+    for M in (1,2,3):
+        Q = prod(i for i in range(1,M+1) if i % 3)
+        s = 2*Q*Q
+        n = 2*((3*M+1)*Q)**2
+        period = n-s
+        require(period == s*(3*M)*(3*M+2), ('locked factorization',M))
+        eligible = [
+            p for p in range(s+1,n-s)
+            if prime(p) and all(period % q == 0
+                               for q in range(2,s+p+1) if prime(q))
+        ]
+        require(eligible == ([3] if M == 1 else []), ('gate boundary',M,eligible))
+        chosen, _ = scan(n,19)
+        if M == 1:
+            require(5 in chosen, 'M1 gate positive selection')
+        else:
+            require(19 in chosen, ('certificate absence is not nonselection',M))
+        rows.append(dict(M=M,n=n,s=s,period=period,eligible_primes=eligible,
+                         selected_through_19=chosen))
+    return rows
+
+
 def main():
     out = dict(completions=completions(),missing_hypotheses=missing_hypotheses(),
-               root_perturbation=perturbation(),small_full_sum=small_full_sum())
+               root_perturbation=perturbation(),small_full_sum=small_full_sum(),
+               locked_gate_controls=locked_gate_controls())
     print(json.dumps(out,sort_keys=True,indent=2))
     print('QUADRATIC_COMPLETION_REPLAY_PASS')
 

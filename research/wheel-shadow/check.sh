@@ -16,7 +16,8 @@ expected_version="${pin##*:v}"
 "${lean_cmd[@]}" -DwarningAsError=true -o "$work/AcquisitionFixedPoint.olean" research/AcquisitionFixedPoint.lean > "$work/base.log"
 LEAN_PATH="$work${LEAN_PATH:+:$LEAN_PATH}" "${lean_cmd[@]}" -DwarningAsError=true -o "$work/WheelShadow.olean" research/wheel-shadow/WheelShadow.lean | tee "$work/wheel.log"
 LEAN_PATH="$work${LEAN_PATH:+:$LEAN_PATH}" "${lean_cmd[@]}" -DwarningAsError=true -o "$work/SquareTailCompletion.olean" research/wheel-shadow/SquareTailCompletion.lean | tee "$work/square.log"
-python3 - "$work/wheel.log" "$work/square.log" "$work/base.log" <<'PY'
+LEAN_PATH="$work${LEAN_PATH:+:$LEAN_PATH}" "${lean_cmd[@]}" -DwarningAsError=true -o "$work/LockedGateObstruction.olean" research/wheel-shadow/LockedGateObstruction.lean | tee "$work/gate.log"
+python3 - "$work/wheel.log" "$work/square.log" "$work/gate.log" "$work/base.log" <<'PY'
 import re, sys
 from pathlib import Path
 allowed = {'propext', 'Classical.choice', 'Quot.sound'}
@@ -43,6 +44,9 @@ audits = [
         'endpoint_period', 'base_mod_three', 'endpoint_mod_three',
         'endpoint_mask', 'square_completion_spec', 'square_completion_prefix',
         'square_shift_rejected', 'square_prime_forced', 'square_tail_forced'}),
+    ('LockedGateObstruction.lean', 'SquareTail.', sys.argv[3], {
+        'locked_period_factor', 'prime_coprime_smaller', 'prime_above_period_factors',
+        'threeFreeProduct_near', 'locked_period_factor_bound', 'locked_natural_gate_absent'}),
 ]
 for filename, namespace, log, expected in audits:
     pattern = (r"'Erdos460\.Acquisition\." + re.escape(namespace)

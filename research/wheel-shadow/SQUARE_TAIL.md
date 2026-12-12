@@ -1,6 +1,6 @@
 # Square completions: a cheap masked prefix does not bound the full sum
 
-**Result class: FALSIFIER.** The finite construction and actual-history forcing are formalized in SquareTailCompletion.lean. The reciprocal, height, and diagonal consequences below are **written mathematics**, not new Lean analytic declarations. This result neither proves the all-endpoint divergence in Erdős #460 nor supplies a bounded full-sum subsequence.
+**Result class: FALSIFIER.** The finite construction and actual-history forcing are formalized in SquareTailCompletion.lean; the original family's certificate obstruction is formalized in LockedGateObstruction.lean. The reciprocal, height, and diagonal consequences below are **written mathematics**, not new Lean analytic declarations. This result neither proves the all-endpoint divergence in Erdős #460 nor supplies a bounded full-sum subsequence.
 
 ## 1. Exact statement
 
@@ -183,7 +183,43 @@ n_0(M)=2\bigl((3M+1)Q_M\bigr)^2.
 
 Equality at the same M would require L!=3M Q_M. This construction does not impose that equation. It proves that the mask plus even-square shape cannot imply any uniform upper bound on the full sum. It gives no upper or lower asymptotic result for the particular fixed family n_0(M).
 
-## 6. Falsification and exact hypotheses
+## 6. The natural-shift certificate is impossible on the original family
+
+This further obstruction is **Lean-certified** in LockedGateObstruction.lean. For every M>=2 and every prime p>s_M,
+
+\[
+\neg\left(\ \forall q\le s_M+p,\quad
+q\text{ prime}\ \Longrightarrow\ q\mid n_0(M)-s_M\ \right).
+\]
+
+It explains exactly why the successful completion certificate cannot simply be applied to the original fixed multiplier.
+
+The difference factors as
+
+\[
+n_0(M)-s_M=s_M(3M)(3M+2).
+\]
+
+For M>=4, the product Q_M contains M or M-1 as a factor, so Q_M>=M-1>=3. Therefore
+
+\[
+s_M=2Q_M^2\ge6Q_M\ge6(M-1)\ge3M+2.
+\]
+
+All three positive factors of the difference are at most s_M. A prime p>s_M cannot divide any of them and hence cannot divide their product. But the required wheel includes q=p and would force precisely that divisibility.
+
+At M=2 the same factor bound holds directly: s=8, n_0=392, and n_0-s=8*6*8. At M=3, s=8 and n_0-s=792; every proposed wheel includes 5, but 5 does not divide 792.
+
+The boundary M=1 is a genuine exception: s=2, n_0=32, the period is 30, and p=3 gives the selected offset 5. The Lean fixtures also certify that offset 19 is selected at both n_0(2)=392 and n_0(3)=800. Thus the obstruction is absence of this sufficient certificate, not absence of the tail selections themselves.
+
+~~~lean
+theorem locked_natural_gate_absent {M p : Nat}
+    (hM : 2 ≤ M) (hp : Prime p) (hsp : base M < p) :
+    ¬ (∀ q, Prime q → q ≤ base M+p →
+      q ∣ lockedEndpoint M-base M)
+~~~
+
+## 7. Falsification and exact hypotheses
 
 The smallest even-square endpoint above cutoff M=3 satisfying the mask is n=8. Its actual full history is
 
@@ -207,7 +243,7 @@ The independent replay exhaustively searches smaller genuine endpoints for each 
 
 A separate perturbation changes Q=2 to Q+3=5 at L=40. It preserves the small mask and the prefix {0,1,3}, but it changes the old shift's wheel. The old predicted offset 8+17=25 is rejected with gcd(n,n-25)=25. The replay checks this on the actual integer 2(5+40!)^2.
 
-## 7. Provenance and certification
+## 8. Provenance and certification
 
 The positive signed-wheel mechanism is already present in [PR123](https://github.com/Svyable/erdos-460/pull/123), at source commit fb7215c713c04903180c954f734d204551a26174. The full signed-prefix identity is present in [PR162](https://github.com/Svyable/erdos-460/pull/162), at source commit 0216d31275df60ded1f8235a0bb9ec9d2f9aef35. This follow-up makes no priority claim for those mechanisms. It gives a core-only reproof with an explicit rejected-shift hypothesis, then integrates the quadratic completion with PR167's mask. No source from those unmerged branches is imported.
 
@@ -215,11 +251,11 @@ Reproduce the exact-head build and both independent replay modes with:
 
     bash research/wheel-shadow/check.sh
 
-The toolchain is leanprover/lean4:v4.36.0. The script builds AcquisitionFixedPoint, WheelShadow, and SquareTailCompletion from source, treats warnings as errors, audits 15 existing plus 19 new named declarations, rejects admissions and custom axioms in the new modules, and allows only propext, Classical.choice, and Quot.sound in the printed dependencies. Exact-head Actions checks the PR head commit rather than its synthetic merge commit.
+The toolchain is leanprover/lean4:v4.36.0. The script builds AcquisitionFixedPoint, WheelShadow, SquareTailCompletion, and LockedGateObstruction from source, treats warnings as errors, audits 15 existing plus 25 new named declarations, rejects admissions and custom axioms in the new modules, and allows only propext, Classical.choice, and Quot.sound in the printed dependencies. Exact-head Actions checks the PR head commit rather than its synthetic merge commit.
 
-The new replay uses direct integer gcd histories for five positive/boundary completions, up to a 1,738-digit endpoint, scanning only the declared finite prefix at huge endpoints. It also checks the missing-hypothesis minima, perturbation, and complete n=8 history. It never labels a huge-prefix computation a full scan. Explicit checks remain active under Python -O.
+The new replay uses direct integer gcd histories for five positive/boundary completions, up to a 1,738-digit endpoint, scanning only the declared finite prefix at huge endpoints. It also checks the missing-hypothesis minima, perturbation, complete n=8 history, and the M=1,2,3 boundaries of the original-family gate obstruction. It never labels a huge-prefix computation a full scan. Explicit checks remain active under Python -O.
 
-## 8. Exact wall and next flip
+## 9. Exact wall and next flip
 
 The all-endpoint statement still requires
 
