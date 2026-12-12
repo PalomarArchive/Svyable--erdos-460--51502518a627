@@ -1,0 +1,32 @@
+name: Weighted Hall exact cut audit
+on:
+  push:
+    branches: ['research/460-exact-weighted-hall-20261212']
+  pull_request:
+    paths:
+      - 'research/weighted-hall/**'
+      - '.github/workflows/weighted-hall-exact.yml'
+      - 'research/AcquisitionFixedPoint.lean'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Compile exact finite theorem and audit axioms
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lake env lean -DwarningAsError=true research/weighted-hall/WeightedHall.lean | tee hall-audit.log
+          python3 research/weighted-hall/audit.py hall-audit.log
