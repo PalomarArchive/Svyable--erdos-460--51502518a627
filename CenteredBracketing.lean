@@ -27,10 +27,10 @@ open scoped BigOperators
 variable {ι : Type*} [Fintype ι]
 
 /-- Weighted mean. Positivity and total mass one are explicit hypotheses. -/
-def mean (w f : ι → ℝ) : ℝ := ∑ i, w i * f i
+noncomputable def mean (w f : ι → ℝ) : ℝ := ∑ i, w i * f i
 
 /-- Variance under a finite normalized law. -/
-def variance (w f : ι → ℝ) : ℝ := mean w (fun i => (f i - mean w f) ^ 2)
+noncomputable def variance (w f : ι → ℝ) : ℝ := mean w (fun i => (f i - mean w f) ^ 2)
 
 theorem mean_add (w f g : ι → ℝ) :
     mean w (fun i => f i + g i) = mean w f + mean w g := by
@@ -147,10 +147,10 @@ theorem variance_le_common_endpoint_bound (w lower target upper : ι → ℝ)
   have h := variance_le_endpoint_bounds w lower target upper hw hm hl hu v v gap hlo hup hgap
   linarith
 
-def twoPointWeight : Bool → ℝ := fun _ => 1 / 2
-def twoPointLower : Bool → ℝ := fun b => if b then 0 else -1
-def twoPointTarget : Bool → ℝ := fun b => if b then 1 else -1
-def twoPointUpper : Bool → ℝ := fun b => if b then 1 else 0
+noncomputable def twoPointWeight : Bool → ℝ := fun _ => 1 / 2
+noncomputable def twoPointLower : Bool → ℝ := fun b => if b then 0 else -1
+noncomputable def twoPointTarget : Bool → ℝ := fun b => if b then 1 else -1
+noncomputable def twoPointUpper : Bool → ℝ := fun b => if b then 1 else 0
 
 theorem two_point_probability :
     (∀ i, 0 ≤ twoPointWeight i) ∧ (∑ i, twoPointWeight i) = 1 := by
