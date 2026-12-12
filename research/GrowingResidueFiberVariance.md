@@ -1,8 +1,39 @@
 # Growing-residue-fiber variance for Erdős 460
 
-Status: WRITTEN PROOF CANDIDATE; exact rational finite regression; not Lean-certified; novelty/priority not established. AI-assisted. Not a resolution of pointwise Erdős 460. No upstream or registry submission.
+Status: CORE LEAN THEOREMS COMPILED; conditional CRT variance and asymptotic statements remain written proof candidates. AI-assisted. Novelty/priority is not established. The statements below do not resolve pointwise Erdős 460.
 
-## Exact specification
+## Certified first theorem: exact strided defects
+
+The implementation is [StridedCovariance.lean](growing-residue-fibers/StridedCovariance.lean), using only Lean core 4.36.0. For a positive modulus d and any natural stride q, put e=d/gcd(d,q). Then
+
+    d divides q*h iff e divides h
+    hitCount(d,q,H) = floor(H/e)
+    e*hitCount(d,q,H) + (H mod e) = H.
+
+For any finite list of positive moduli d and integer coefficients c_d,
+
+    sum_{h=1}^H sum_d c_d (e_d*1[d divides q*h] - 1)
+      = -sum_d c_d (H mod e_d).
+
+Consequently every prefix is nonpositive when all coefficients are nonnegative. A separately proved finite Abel lemma preserves that sign after multiplication by nonnegative decreasing integer weights. Rational weights require clearing the finitely many denominators; that application is not asserted as a separate Lean theorem here.
+
+This is the arithmetic cancellation used in the variance proof below. Its geometric content is simply counting marked positions on a strided line: the common divisor shortens the recurrence period, and the unfilled final period is an exact negative remainder. No independence, squarefree modulus, primality or positive-stride assumption is needed. The integer-weight result is not the full CRT covariance theorem.
+
+### Verification and controls
+
+Twelve named declarations are audited. The substantive proof compiled with Lean 4.36.0, warnings fatal, exit 0, and only standard axioms. The CI workflow checks the exact pull-request head, prints the toolchain, reruns all twelve audits, and rejects nonstandard axioms or proof escape hatches. CI evidence is attached to the corresponding commit, rather than inferred from an earlier green build.
+
+The independent checker uses literal integer enumeration: 1,728 count/defect cases, 288 weighted cases, and 16 positive, boundary, falsifier, perturbation and null controls. Both ordinary Python and optimized Python completed successfully; checks use explicit exceptions. The original 668-case rational CRT checker is retained and rerun separately.
+
+Falsifier: d=q=2,H=1 gives naive uncorrected defect +1, while the gcd-corrected defect is 0. Deleting coefficient nonnegativity or weight monotonicity also produces explicit counterexamples.
+
+## Exact wall
+
+The certified bridge crosses divisor counting and finite Abel summation. The conditional CRT model, the covariance expansion with unequal cutoffs, conversion from finite rational weights, the variance inequality and analytic transfer remain outside the present Lean declarations. A clone may inherit this proof plan, not proof status.
+
+Internal duplicate check: [PR133](https://github.com/Svyable/erdos-460/pull/133), head acc706e2050f88c26b12b5265b530d3878dbb05f, already contains a written growing-CRT-cohort theorem on a stronger log-log scale. Do not treat the weaker asymptotic below as a new resolution or a priority claim. Retain this module as an independently checked arithmetic bridge.
+
+## Written finite variance specification
 
 P(a) is the product of primes <= a; delta(a) = product_{p<=a}(1-1/p).
 For positive integers q,B,A with q < B <= A and B>=3, let M=lcm(q,P(A)). For each residue r mod q take n uniformly on the fiber n=r mod q of Z/MZ. Define
@@ -47,6 +78,6 @@ Proof: eventually B<=A<n. If an offset a is rough, any common prime of n-a and a
 - Pointwise replacement of the density claim is unjustified: a primorial endpoint forces the rough prefix sum through A to equal 1 (for n=P(A)>A). This does not bound the whole greedy tail.
 - Kill novelty if an equal/stronger conditional fiber statement already exists; retain as bridge only. Kill mathematical claim on an exact finite counterexample.
 
-## Lean landing specification (not yet implemented)
+## Remaining Lean landing
 
-Proposed module ErdosAverageCertificates/Main/GrowingFiberVariance.lean on pinned leanprover/lean4:v4.36.0 and mathlib v4.36.0; preserve project manifest. First theorem: the exact finite conditional variance <= q * sum a^-2, with independently written CRT fiber definition and explicit q<B<=A. Transport the prior prefix-sign lemma only with the coprime-step and unequal-cutoff hypotheses proved. Second theorem: mean error <=q/B. Paper asymptotic is separate until Mertens and finite-period transfer compiled. Do not add theorem stubs containing sorry. Require lake env lean -DwarningAsError=true on the module, #print axioms for both theorems, zero sorry/admit/custom axioms, exact-head CI, positive/falsifier/boundary controls. No claim of these checks passing in this draft. Local container has no lean/lake.
+Land the conditional CRT theorem in the repository's pinned Lean/mathlib 4.36.0 project only after the fiber definition and the coprime-stride hypotheses are certified. The core module above deliberately has no mathlib dependency. Next declaration: finite conditional variance at most q times the sum of reciprocal squares. Then certify the conditional mean error. Mertens and period-to-interval transfer form a later analytic stage. No theorem stubs or custom axioms stand in for those steps.
