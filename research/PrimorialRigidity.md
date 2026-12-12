@@ -1,5 +1,35 @@
 # Primorial rigidity, convention conjugacy, and the first escape band
 
+## Lean-certified finite core (December 12, 2026)
+
+`research/PrimorialRigidity.lean` imports the actual strict anchored
+`AcquisitionFixedPoint.selected`, not a relaxed prime-owner assignment.
+Lean 4.36.0 compiles twelve named declarations with warnings fatal;
+`#print axioms` reports only `propext`, `Classical.choice`, `Quot.sound`.
+The reproducible `bash research/check-primorial-rigidity.sh` regenerates
+the parent `.olean` and audits names and transitive axioms; dedicated
+exact-source CI is in `.github/workflows/primorial-rigidity.yml`.
+
+Certified mathematical consequences for **every** integer endpoint
+`D<n` are:
+
+- All selected positive offsets through `D` are exactly `{1}` iff every
+  prime `p<=D` divides `n` (`exact_positive_prefix_iff`, `D>=1`).
+- With `Q(D)=product_{p<=D} p`, this is equivalent to `Q(D)|n`;
+  consequently the endpoint satisfies `Q(D)<=n`.
+- If `p<n` is prime, `p\nmid n`, and every smaller prime divides `n`,
+  then `p` is selected and no offset `2<=a<p` is selected
+  (`first_escape`).
+
+The strong induction crucially uses **actual greedy chronology**:
+when `p` is the first missing prime, all earlier selected offsets
+are either 0 or 1, and neither can block `p`. This is an exact
+prefix-height obstruction to compactness or fixed-window arguments.
+It does **not** prove any lower bound for the escaping reciprocal tail,
+the full first-escape **band**, or pointwise divergence of the full sum.
+The prior written results below are unchanged outside the certified
+three conclusions. No originality claim or external registration is made.
+
 2026-12-07. Elementary written proof candidates following ReflectionDescent.md. These are partial results, not a resolution of full truncated divergence. No RH/GRH assumption. No novelty or Lean certification claimed.
 
 Let G_1(n) record positive selected offsets with initial zero included, and G_0(n) those without. Write W_i(n) for the full truncated reciprocal sum and P_i(n) for the proper-only sum. Write Q(D)=product of primes <=D. The offset 1 is always selected for n>=2.
