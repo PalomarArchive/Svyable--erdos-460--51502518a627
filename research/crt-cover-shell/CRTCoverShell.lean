@@ -130,8 +130,9 @@ theorem release_coordinate {n D q : Nat} {S B : Nat → Prop}
 /-- A common-denominator natural weight, with the anchor excluded.
 For harmonic weights use any common denominator for 1,...,D. -/
 noncomputable def prefixCost (B : Nat → Prop) (w : Nat → Nat) : Nat → Nat :=
-  open Classical in
-  fun D => Nat.rec 0 (fun d s => s + if B (d+1) then w (d+1) else 0) D
+  by
+    classical
+    exact fun D => Nat.rec 0 (fun d s => s + if B (d+1) then w (d+1) else 0) D
 
 theorem prefixCost_congr {B S : Nat → Prop} (w : Nat → Nat) :
     ∀ D, (∀ d, d ≤ D → (B d ↔ S d)) → prefixCost B w D = prefixCost S w D
@@ -162,7 +163,7 @@ The shell mask is exact for the anchored greedy prefix, not the full tail. -/
 theorem shell_low_cost_iff (D C : Nat) (w : Nat → Nat) :
     (∃ n, D*D+1 ≤ n ∧ n ≤ (D+1)*(D+1) ∧ D < n ∧
       prefixCost (selected n) w D ≤ C) ↔
-    (∃ n (B : Nat → Prop), D*D+1 ≤ n ∧ n ≤ (D+1)*(D+1) ∧ D < n ∧
+    (∃ n, ∃ B : Nat → Prop, D*D+1 ≤ n ∧ n ≤ (D+1)*(D+1) ∧ D < n ∧
       prefixCost B w D ≤ C ∧ Safe D B (fun p => n % p) ∧
       Covers D B (fun p => n % p)) := by
   constructor
@@ -209,7 +210,7 @@ theorem odd_control : ¬ Covers 2 (fun d => d = 0 ∨ d = 1) (fun p => 3 % p) :=
   obtain ⟨a,p,_,_,hp,hpD,_,hr⟩ := h 2 (by decide) (by decide)
   have hp2 : p = 2 := by have := hp.1; omega
   subst p
-  omega
+  exact (by decide : (2 : Nat) % 2 ≠ 3 % 2) hr
 
 theorem genuine_perturbation :
     ¬ selected 4 2 ∧ selected 3 2 := by
