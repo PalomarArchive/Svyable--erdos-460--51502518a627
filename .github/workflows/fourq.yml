@@ -1,0 +1,69 @@
+name: Four-q exact owner theorem
+on:
+  push:
+    paths:
+      - 'research/FourQ.lean'
+      - 'research/fourq_check.py'
+      - 'research/SecondWindow.lean'
+      - 'research/FourQ.md'
+      - '.github/workflows/fourq.yml'
+  pull_request:
+    paths:
+      - 'research/FourQ.lean'
+      - 'research/fourq_check.py'
+      - 'research/SecondWindow.lean'
+      - 'research/FourQ.md'
+      - '.github/workflows/fourq.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          use-mathlib-cache: false
+      - name: Compile and print transitive axioms
+        run: |
+          set -euo pipefail
+          cd research
+          lean -DwarningAsError=true -o SecondWindow.olean SecondWindow.lean > second-window-compile.log
+          LEAN_PATH="$PWD" lean -DwarningAsError=true FourQ.lean | tee fourq-audit.log
+      - name: Reject proof escapes and verify exact inventory
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          source=Path('research/FourQ.lean').read_text()
+          if re.search(r'\b(sorry|admit|axiom|unsafe|native_decide)\b', source):
+              raise SystemExit('Forbidden proof escape in FourQ.lean')
+          expected={'Erdos460FourQ.'+name for name in (
+              'collision_two_gap', 'four_window_rejection_iff',
+              'first_new_owner_example', 'sharp_fourq_cutoff')}
+          data=Path('research/fourq-audit.log').read_text()
+          rows=re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)\s*$",data,re.M)
+          if len(rows)!=len(expected) or {name for name,_ in rows}!=expected:
+              raise SystemExit('Axiom inventory mismatch')
+          allowed={'propext','Classical.choice','Quot.sound'}
+          for name,axioms in rows:
+              extra={a.strip() for a in axioms.split(',') if a.strip()}-allowed
+              if extra:
+                  raise SystemExit(f'{name}: custom axioms {extra}')
+          print('Four-q axiom inventory verified')
+          PY
+      - name: Independent direct-gcd replay
+        run: |
+          set -euo pipefail
+          python3 research/fourq_check.py
+          python3 -O research/fourq_check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: four-q-axiom-audit
+          path: research/fourq-audit.log
+          if-no-files-found: ignore
