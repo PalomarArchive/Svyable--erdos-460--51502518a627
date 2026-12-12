@@ -332,8 +332,116 @@ theorem budget_le_card (K : ℕ) (R : Finset ℕ) :
       unfold cap
       apply one_div_le_one_div_of_le
       · positivity
-      · exact_mod_cast le_max_left (K+1) p
+      · exact_mod_cast (le_max_left (K+1) p)
     _ = _ := by simp [div_eq_mul_inv,nsmul_eq_mul]
+
+private theorem conflict_symm {P : ℕ → Prop} {x y : ℕ}
+    (h : Conflict P x y) : Conflict P y x := by
+  obtain ⟨p,hp,hP,hx,hy⟩ := h
+  exact ⟨p,hp,hP,hy,hx⟩
+
+/-- Nonvacuity for arbitrary masks. Descending induction constructs a
+genuine scan of every finite eligible universe. -/
+private theorem exists_maskOn (P : ℕ → Prop) (k : ℕ) :
+    ∀ U : Finset ℕ, (∀ x ∈ U, x < k) →
+      ∃ A : Finset ℕ, A ⊆ U ∧ (A : Set ℕ).Pairwise (fun x y ↦ ¬ Conflict P x y) ∧
+        ∀ x ∈ U, (∀ y ∈ A, x < y → ¬ Conflict P x y) → x ∈ A := by
+  classical
+  induction k with
+  | zero =>
+    intro U hU
+    refine ⟨∅,by simp,?_,?_⟩
+    · simp
+    · intro x hx _
+      exact (Nat.not_lt_zero x (hU x hx)).elim
+  | succ k ih =>
+    intro U hU
+    by_cases hk : k ∈ U
+    · let V := U.filter (fun x ↦ x < k ∧ ¬ Conflict P x k)
+      have hv : ∀ x ∈ V, x < k := fun x hx ↦ (Finset.mem_filter.mp hx).2.1
+      obtain ⟨A,hAs,hAp,hAg⟩ := ih V hv
+      have hAU : A ⊆ U := fun x hx ↦ (Finset.mem_filter.mp (hAs hx)).1
+      have hAc : ∀ x ∈ A, ¬ Conflict P x k := fun x hx ↦ (Finset.mem_filter.mp (hAs hx)).2.2
+      refine ⟨insert k A,?_,?_,?_⟩
+      · intro x hx
+        rcases Finset.mem_insert.mp hx with rfl | hx
+        · exact hk
+        · exact hAU hx
+      · intro x hx y hy hxy
+        change x ∈ insert k A at hx
+        change y ∈ insert k A at hy
+        rcases Finset.mem_insert.mp hx with hxe | hxA
+        · rcases Finset.mem_insert.mp hy with hye | hyA
+          · exact (hxy (hxe.trans hye.symm)).elim
+          · rw [hxe]
+            intro hc
+            exact hAc y hyA (conflict_symm hc)
+        · rcases Finset.mem_insert.mp hy with hye | hyA
+          · rw [hye]
+            exact hAc x hxA
+          · exact hAp hxA hyA hxy
+      · intro x hx hc
+        by_cases heq : x = k
+        · simp [heq]
+        have hxk : x < k := by have := hU x hx; omega
+        have hxc := hc k (Finset.mem_insert_self _ _) hxk
+        have hxV : x ∈ V := Finset.mem_filter.mpr ⟨hx,hxk,hxc⟩
+        exact Finset.mem_insert_of_mem
+          (hAg x hxV (fun y hy hxy ↦ hc y (Finset.mem_insert_of_mem hy) hxy))
+    · apply ih U
+      intro x hx
+      have h := hU x hx
+      have hne : x ≠ k := fun he ↦ hk (he ▸ hx)
+      omega
+
+theorem mask_exists (n : ℕ) (P : ℕ → Prop) : ∃ A : Finset ℕ, MaskGreedy n P A := by
+  classical
+  let U := Finset.Icc 1 n
+  have hU : ∀ x ∈ U, x < n+1 := by
+    intro x hx
+    have h := (Finset.mem_Icc.mp hx).2
+    omega
+  obtain ⟨A,hAs,hAp,hAg⟩ := exists_maskOn P (n+1) U hU
+  refine ⟨A,?_⟩
+  intro x
+  constructor
+  · intro hx
+    have hi := Finset.mem_Icc.mp (hAs hx)
+    exact ⟨by omega,hi.2,fun y hy hxy ↦ hAp hx hy (ne_of_lt hxy)⟩
+  · rintro ⟨hx,hxn,hc⟩
+    exact hAg x (Finset.mem_Icc.mpr (by omega)) hc
+
+theorem actual_weight_insert_anchor {n : ℕ} {A : Finset ℕ}
+    (h : Greedy true n A) : weight n (insert n A) = weight n A := by
+  classical
+  have hnA : n ∉ A := by
+    intro hn
+    exact (Nat.lt_irrefl n) (Finset.mem_Ico.mp (h.1.1 hn)).2
+  simp [weight,Finset.sum_insert hnA]
+
+/-- Original anchored #460 sum, not merely the masked-rule analogue.
+The risk certificate may use any proved upper set containing all owners. -/
+theorem actual_cutoff_sandwich {n K : ℕ} {A B U : Finset ℕ}
+    (hn : 0 < n) (hA : Greedy true n A)
+    (hB : MaskGreedy n (fun p ↦ p ≤ K) B)
+    (hU : insert n A ⊆ U) :
+    weight n B - weight n (risky (fun p ↦ p ≤ K) (fun _ ↦ True) U B) -
+        (((Finset.Icc 2 K).filter Nat.Prime).card : ℝ) / ((K+1 : ℕ) : ℝ) ≤ weight n A ∧
+    weight n A ≤ weight n B +
+        (((Finset.Icc 2 K).filter Nat.Prime).card : ℝ) / ((K+1 : ℕ) : ℝ) := by
+  classical
+  let R := (Finset.Icc 2 K).filter Nat.Prime
+  have hR : ∀ p, p.Prime → p ≤ K → p ∈ R := by
+    intro p hp hpK
+    exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨hp.two_le,hpK⟩,hp⟩
+  have hh := masked_sandwich (K := K) (full_mask_of_greedy hn hA) hB
+    (fun _ _ ↦ trivial) (fun _ _ hpK ↦ hpK) hU hR
+  rw [actual_weight_insert_anchor hA] at hh
+  have he := budget_le_card K R
+  change weight n B - weight n (risky (fun p ↦ p ≤ K) (fun _ ↦ True) U B) -
+      (R.card : ℝ)/((K+1 : ℕ) : ℝ) ≤ weight n A ∧
+    weight n A ≤ weight n B + (R.card : ℝ)/((K+1 : ℕ) : ℝ)
+  exact ⟨by linarith [hh.1],by linarith [hh.2]⟩
 
 def full20 : Finset ℕ := {20,19,17,13,11,9,7,1}
 def mask20 : Finset ℕ := {20,19,17,15,13,11,7,5,1}
@@ -357,6 +465,9 @@ theorem fixture_gain : StableEdge (fun p ↦ p ≤ 3) full20 mask20 9 3 ∧
 #print axioms unexplained_budget
 #print axioms masked_sandwich
 #print axioms budget_le_card
+#print axioms mask_exists
+#print axioms actual_weight_insert_anchor
+#print axioms actual_cutoff_sandwich
 #print axioms fixture_gain
 
 end Erdos460.MaskDisagreement
