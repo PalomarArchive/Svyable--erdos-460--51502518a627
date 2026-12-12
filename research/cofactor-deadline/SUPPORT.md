@@ -136,7 +136,7 @@ proved here. A bounded full-cost endpoint bounds every legal packing at
 that same endpoint. Small or bounded values of this sufficient minorant
 would not themselves give a bounded-full-sum counterexample.
 
-One round is not exact: the replay checks n=2929, where actual selected
+One round of support pruning is not exact: the replay checks n=2929, where actual selected
 offset 38 is still missed. Fixed-prefix factorial endpoints from the
 earlier package still leave their full tails uncontrolled.
 
@@ -164,3 +164,10 @@ prime endpoint 14759 with added 1/118, exact rational packing bounds,
 support completeness and the essential-hypothesis controls. The packing
 algorithm supplies a legal deterministic family, not an optimal-packing
 claim. No finite enumeration is used to assert uniform divergence.
+
+## Verified replay
+
+The exact proof revision passed a fresh isolated replay with exit 0:
+91 standard-only axiom audits, all eight independent kernel replays,
+and both regression programs in normal and optimized Python. See
+[VERIFICATION.md](VERIFICATION.md) and [support-check.log](support-check.log).

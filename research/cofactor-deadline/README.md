@@ -134,5 +134,6 @@ scans for the small inputs; larger primorial tests use a truncated
 prime-event sieve (factors greater than the strict cutoff cannot
 conflict inside the prefix). Exact Fraction comparisons, including
 shift, joint support and weighted mass; no averaging is used to assert
-pointwise divergence. See check.log. No full Lake build, independent
+pointwise divergence. See the original check.log; the support extension's complete current replay is in
+support-check.log and VERIFICATION.md. No full Lake build, independent
 mathematical referee review, Comparator or external submission.
