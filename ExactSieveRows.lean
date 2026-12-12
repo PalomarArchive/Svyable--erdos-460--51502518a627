@@ -130,7 +130,7 @@ theorem local_factor_unit_mass (q : ℝ) (hq : 2 ≤ q) :
   have hq0 : q ≠ 0 := by linarith
   have hqm : q-1 ≠ 0 := by linarith
   field_simp [hq0, hqm]
-  <;> ring
+  ring
 
 theorem local_factor_nonneg (q : ℝ) (hq : 2 ≤ q) :
     0 ≤ 1 - 1 / (q-1)^2 ∧ 0 ≤ q / (q-1)^2 := by

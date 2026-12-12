@@ -1,9 +1,10 @@
-import Mathlib.Data.Real.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Algebra.BigOperators.Ring.Finset
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+module
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
 
 /-!
 # Sharp finite quadratic bracketing of centered fluctuations
@@ -17,6 +18,7 @@ This is a finite kernel for the moving-cutoff sieve sandwich in
 rough-prefix law or prove pointwise Erdős #460.
 -/
 
+@[expose] public section
 set_option autoImplicit false
 set_option warningAsError true
 
