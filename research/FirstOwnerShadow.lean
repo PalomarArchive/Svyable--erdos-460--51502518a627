@@ -126,4 +126,12 @@ theorem residueShadow {n a p : Nat} {A : List Nat}
 
 #print axioms residueShadow
 
+/-- The converse fails even after accounting for both offsets zero and one:
+    at n=11, offset 2 is accepted and later blocks offset 8 via prime 3. -/
+theorem laterOwnerFalsifiesConverse :
+    Nat.gcd 11 8 = 1 ∧ Nat.gcd 10 7 = 1 ∧
+    2 ∈ greedyOffsets 11 ∧ 8 ∉ greedyOffsets 11 := by decide
+
+#print axioms laterOwnerFalsifiesConverse
+
 end Erdos460.PrimeBand
