@@ -233,4 +233,42 @@ theorem elevenRejectedExecutable (k : Nat) (hk : 3 ≤ k) :
 #print axioms greedyOffsets_history
 #print axioms elevenRejectedExecutable
 
+/-- A rough cofactor is coprime to every translate less than z away.
+    This is the exact arithmetic locality principle for the later-owner band. -/
+theorem rough_gap_coprime {n a b z : Nat} (hba : b < a) (han : a ≤ n)
+    (hgap : a - b ≤ z)
+    (hrough : ∀ d : Nat, d ∣ n - a → d ≤ z → d = 1) :
+    Nat.gcd (n - a) (n - b) = 1 := by
+  have heq : n - b = (n - a) + (a - b) := by omega
+  have hg : Nat.gcd (n - a) (n - b) = Nat.gcd (n - a) (a - b) := by
+    rw [heq, Nat.add_comm, Nat.gcd_add_self_right]
+  rw [hg]
+  have hpos : 0 < a - b := by omega
+  have hgb : Nat.gcd (n - a) (a - b) ≤ a - b :=
+    Nat.le_of_dvd hpos (Nat.gcd_dvd_right (n - a) (a - b))
+  have hbound : Nat.gcd (n - a) (a - b) ≤ z := Nat.le_trans hgb hgap
+  exact hrough _ (Nat.gcd_dvd_left _ _) hbound
+
+/-- All potential owners beyond z are automatically harmless in the first band.
+    This leaves ONLY offsets 0,1 to check when the intervening band is empty. -/
+theorem firstBandForcing {n a z : Nat} {A : List Nat} (h : AnchoredHistory n A)
+    (ha : 1 ≤ a) (han : a < n) (hbound : a ≤ 2 * z)
+    (hrough : ∀ d : Nat, d ∣ n - a → d ≤ z → d = 1)
+    (hsmall : ∀ b, b ∈ A → b < a → b ≤ z → b = 0 ∨ b = 1)
+    (hzero : Nat.gcd (n - a) n = 1)
+    (hone : Nat.gcd (n - a) (n - 1) = 1) : a ∈ A := by
+  apply h.greedy a ha han
+  intro b hb hba
+  by_cases hbz : b ≤ z
+  · rcases hsmall b hb hba hbz with h0 | h1
+    · subst b
+      simpa using hzero
+    · subst b
+      simpa using hone
+  · have hgap : a - b ≤ z := by omega
+    exact rough_gap_coprime hba (by omega) hgap hrough
+
+#print axioms rough_gap_coprime
+#print axioms firstBandForcing
+
 end Erdos460.PrimeBand
