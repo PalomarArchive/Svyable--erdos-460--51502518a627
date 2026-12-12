@@ -38,7 +38,7 @@ Let `z≥3` and `n>2z`. Suppose **every prime at most `z` divides `n`**, and **e
 
 Proof: If `2≤b≤z`, some prime `p≤b≤z` divides `b` and `n`. Hence `p` divides `n-b` and `n` and the anchor rejects `b`. So every earlier accepted `b≤z` belongs to `{0,1}`.
 
-Suppose a prime `q` divides `n-a`. If `q≤z`, then `q|n` and so `q|a`, impossible because `a` is prime and `a>z`. Thus `q>z`. If an earlier selected `b>z` shared `q`, then `q|(a-b)` but `0<a-b<z<q`, impossible. If `b=0`, the assumption that every prime divisor of `n` is at most `z` again excludes `q`. If `b=1`, then `q|(a-1)`. Since `a` is an odd prime, `a-1` is a positive even integer and `a-1<2z<2q`. This forces `a-1=q`, impossible because `q` is odd. Consequently no previously selected offset conflicts with `a), and the greedy rule includes `a`.
+Suppose a prime `q` divides `n-a`. If `q≤z`, then `q|n` and so `q|a`, impossible because `a` is prime and `a>z`. Thus `q>z`. If an earlier selected `b>z` shared `q`, then `q|(a-b)` but `0<a-b<z<q`, impossible. If `b=0`, the assumption that every prime divisor of `n` is at most `z` again excludes `q`. If `b=1`, then `q|(a-1)`. Since `a` is an odd prime, `a-1` is a positive even integer and `a-1<2z<2q`. This forces `a-1=q`, impossible because `q` is odd. Consequently no previously selected offset conflicts with `a`, and the greedy rule includes `a`.
 
 The range **cannot simply be extended to `3z`** under these hypotheses: `z=4, n=36, a=11` satisfies the endpoint hypotheses and lies in `(2z,3z]`, but is rejected. The exact mechanism is a new owner at offset 1, not a failure of anchor roughness.
 
