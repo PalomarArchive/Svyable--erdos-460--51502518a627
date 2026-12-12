@@ -32,6 +32,12 @@ The corollary `elevenRejectedOnProgression` is an unconditional *infinite family
 
 These examples distinguish compatibility, guaranteed roughness, and actual chronological acquisition. They show why a prime-support bound for the anchor and first owner alone cannot solve #460.
 
+## Certified rough-locality bridge (LEAN)
+
+The Lean source now proves `rough_gap_coprime`: if `b<a≤n`, `a-b≤z`, and every divisor of `n-a` at most `z` equals one, then `gcd(n-a,n-b)=1`. The proof uses exactly `n-b=(n-a)+(a-b)` and the bound `gcd(n-a,a-b)≤a-b≤z`. This uniform arithmetic distance barrier requires no primeness, sieve, or distribution argument.
+
+The consequent `firstBandForcing` proves: if `a≤2z` is a candidate whose cofactor `n-a` has no nontrivial divisor at most `z`, if every selected earlier offset `b≤z` is 0 or 1, and if the candidate is individually coprime with `n` and `n-1`, then `a` must be included. No other owner needs checking. This is a true unconditional finite implication in Lean, but verifying the hypotheses for every prime `a∈(z,2z]` at primorial endpoints is **not** yet formalized.
+
 ## A stronger first-band theorem (WRITTEN, not Lean)
 
 Let `z≥3` and `n>2z`. Suppose **every prime at most `z` divides `n`**, and **every prime factor of `n` is at most `z`** (for example, a sufficiently large power of the primorial through `z`). Then **every prime offset `a` with `z<a≤2z` is accepted by the anchored greedy scan**.
@@ -50,6 +56,6 @@ Lean run on the exact local source using `leanprover/lean4:v4.36.0`:
 lean -DwarningAsError=true research/FirstOwnerShadow.lean
 ```
 
-Exit 0; no `sorry`, `admit`, `native_decide`, or custom axioms. Fourteen `#print axioms` checks use only `propext`, `Classical.choice`, and `Quot.sound` or subsets thereof. The exact Lean-checked source SHA-256 is `cff0ff95bf59fac024faca7da39809bd78ed181a459a191c65ddf5c40b37e173`. The source imports only `Init`, and does not touch `Challenge`, `Comparator`, or external analytic dependencies.
+Exit 0; no `sorry`, `admit`, `native_decide`, or custom axioms. Sixteen `#print axioms` checks use only `propext`, `Classical.choice`, and `Quot.sound` or subsets thereof. The exact Lean-checked source SHA-256 is `5a5f0c61b0200f5f0621297dd95ecc375004e91d169ea46ae80744a27a18b60b`. The source imports only `Init`, and does not touch `Challenge`, `Comparator`, or external analytic dependencies.
 
-**Exact next Lean bridge:** formalize the written first-band theorem using prime divisibility (the executable-scan/historical-semantic bridge is **now discharged**, not inferred from finite `decide` checks). **Exact asymptotic wall:** control all later owners jointly and uniformly at the *same endpoint*. A one-owner congruence shadow, even one excluding whole residue classes, gives neither divergence nor a bounded-full-sum construction.
+**Exact next Lean bridge:** instantiate `firstBandForcing` for prime offsets at primorial-support endpoints: formalize (i) the empty selected band `2≤b≤z`, and (ii) roughness and coprimality with 0 and 1 for primes `z<a≤2z`. The executable-scan/historical-semantic bridge is **now discharged**. **Exact asymptotic wall:** control all later owners jointly and uniformly at the *same endpoint*. A one-owner congruence shadow, even one excluding whole residue classes, gives neither divergence nor a bounded-full-sum construction.
