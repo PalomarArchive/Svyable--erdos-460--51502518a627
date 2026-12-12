@@ -4,6 +4,9 @@ on:
     paths:
       - 'research/FirstResidueDescent.lean'
       - 'research/FirstResidueDescent.md'
+      - 'research/FirstResidueChains.lean'
+      - 'research/FirstResidueChains.md'
+      - 'research/check_first_residue_chains.py'
       - 'research/check_first_residue_descent.py'
       - 'research/AcquisitionFixedPoint.lean'
       - '.github/workflows/first-residue-descent.yml'
@@ -12,6 +15,9 @@ on:
     paths:
       - 'research/FirstResidueDescent.lean'
       - 'research/FirstResidueDescent.md'
+      - 'research/FirstResidueChains.lean'
+      - 'research/FirstResidueChains.md'
+      - 'research/check_first_residue_chains.py'
       - 'research/check_first_residue_descent.py'
       - 'research/AcquisitionFixedPoint.lean'
       - '.github/workflows/first-residue-descent.yml'
@@ -38,12 +44,17 @@ jobs:
           lean -DwarningAsError=true -o "$tmp/AcquisitionFixedPoint.olean" research/AcquisitionFixedPoint.lean > "$tmp/parent-axioms.txt"
           LEAN_PATH="$tmp" lean -DwarningAsError=true -o "$tmp/FirstResidueDescent.olean" research/FirstResidueDescent.lean | tee "$tmp/axioms.txt"
           LEAN_PATH="$tmp" leanchecker -v FirstResidueDescent
-          python3 - "$tmp/axioms.txt" <<'PY'
+          LEAN_PATH="$tmp" lean -DwarningAsError=true -o "$tmp/FirstResidueChains.olean" research/FirstResidueChains.lean | tee "$tmp/chain-axioms.txt"
+          LEAN_PATH="$tmp" leanchecker -v FirstResidueChains
+          python3 - "$tmp/axioms.txt" "$tmp/chain-axioms.txt" <<'PY'
           import re, sys
-          text = open(sys.argv[1], encoding="utf8").read()
-          rows = re.findall(r"depends on axioms: \[([^\]]*)\]", text)
-          if len(rows) != 6:
-              raise SystemExit(f"Expected 6 theorem audits, found {len(rows)}")
+          rows = []
+          for path, count in zip(sys.argv[1:], (6, 11)):
+              text = open(path, encoding="utf8").read()
+              group = re.findall(r"depends on axioms: \[([^\]]*)\]", text)
+              if len(group) != count:
+                  raise SystemExit(f"Expected {count} theorem audits in {path}, found {len(group)}")
+              rows.extend(group)
           allowed = {"propext", "Classical.choice", "Quot.sound"}
           for row in rows:
               axioms = {x.strip() for x in row.split(",")}
@@ -55,3 +66,5 @@ jobs:
           set -euo pipefail
           python3 research/check_first_residue_descent.py
           python3 -O research/check_first_residue_descent.py
+          python3 research/check_first_residue_chains.py
+          python3 -O research/check_first_residue_chains.py
