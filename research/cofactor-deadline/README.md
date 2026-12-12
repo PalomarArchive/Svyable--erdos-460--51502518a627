@@ -4,6 +4,12 @@ Status: unconditional finite theorems and conditional reductions only.
 The full anchored divergence or bounded-subsequence alternative remains
 unresolved. No novelty or priority claim.
 
+Follow-up: [SUPPORT.md](SUPPORT.md) develops disjunctive owner-support
+exclusion, a kernel-certified strict gain at n=4469, and a direct rational
+mass bound for disjoint supports. The prescribed shallow packing gate
+strengthens the earlier one-round sufficient criterion; its uniform
+divergence remains open.
+
 ## First-principles derivation
 
 For n>0 select offset 0, and scan strictly positive offsets d<n in
@@ -119,10 +125,10 @@ a certified analytic proof.
 ## Replay and scope
 
 Run bash research/cofactor-deadline/check.sh from the repository root.
-It builds the merged core and the three new Lean modules in an isolated
+It builds the merged core and the eight package Lean modules in an isolated
 temporary directory with Lean 4.36.0 and warnings fatal, checks every
 named axiom audit, independently replays the compiled modules with
-leanchecker, and runs the exact Python regression in normal and -O modes.
+leanchecker, and runs both exact Python regressions in normal and -O modes.
 The replay uses independent direct gcd scans and factor-reservation
 scans for the small inputs; larger primorial tests use a truncated
 prime-event sieve (factors greater than the strict cutoff cannot
