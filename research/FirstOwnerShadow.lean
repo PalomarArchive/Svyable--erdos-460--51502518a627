@@ -30,10 +30,84 @@ theorem firstOwnerExcludes {n a : Nat} (ha : 1 ≤ a) (han : a ≤ n)
   rw [firstOwnerGcd ha han]
   omega
 
-def greedyOffsets (n : Nat) : List Nat :=
-  (List.range n).foldl (fun selected a =>
-    if selected.all (fun b => Nat.gcd (n - a) (n - b) == 1)
-    then a :: selected else selected) []
+def compatible (n a : Nat) (A : List Nat) : Bool :=
+  A.all (fun b => Nat.gcd (n - a) (n - b) == 1)
+
+theorem compatible_iff (n a : Nat) (A : List Nat) :
+    compatible n a A = true ↔ ∀ b, b ∈ A → Nat.gcd (n - a) (n - b) = 1 := by
+  simp [compatible, List.all_eq_true, beq_iff_eq]
+
+def scan (n : Nat) : Nat → List Nat
+  | 0 => []
+  | a + 1 =>
+    let B := scan n a
+    if compatible n a B then a :: B else B
+
+theorem scan_invariant (n m : Nat) :
+    (∀ b, b ∈ scan n m → b < m) ∧
+    (∀ a b, a ∈ scan n m → b ∈ scan n m → a ≠ b →
+        Nat.gcd (n - a) (n - b) = 1) ∧
+    (∀ a, a < m →
+        (∀ b, b ∈ scan n m → b < a → Nat.gcd (n - a) (n - b) = 1) →
+        a ∈ scan n m) := by
+  induction m with
+  | zero =>
+    simp [scan]
+  | succ m ih =>
+    obtain ⟨hr, hp, hg⟩ := ih
+    let B := scan n m
+    by_cases hc : compatible n m B = true
+    · have heq : scan n (m + 1) = m :: B := by
+        simp [scan, B, hc]
+      rw [heq]
+      constructor
+      · intro b hb
+        rcases List.mem_cons.mp hb with rfl | hb
+        · omega
+        · have := hr b hb
+          omega
+      constructor
+      · intro a b ha hb hne
+        rcases List.mem_cons.mp ha with heA | ha
+        · subst a
+          rcases List.mem_cons.mp hb with heB | hb
+          · subst b
+            exact False.elim (hne rfl)
+          · exact (compatible_iff n m B).mp hc b hb
+        · rcases List.mem_cons.mp hb with heB | hb
+          · subst b
+            rw [Nat.gcd_comm]
+            exact (compatible_iff n m B).mp hc a ha
+          · exact hp a b ha hb hne
+      · intro a ha hcompat
+        by_cases he : a = m
+        · subst a
+          exact List.mem_cons.mpr (Or.inl rfl)
+        · have halt : a < m := by omega
+          apply List.mem_cons.mpr
+          right
+          apply hg a halt
+          intro b hb hblt
+          exact hcompat b (List.mem_cons.mpr (Or.inr hb)) hblt
+    · have heq : scan n (m + 1) = B := by
+        simp [scan, B, hc]
+      rw [heq]
+      constructor
+      · intro b hb
+        have := hr b hb
+        omega
+      constructor
+      · exact hp
+      · intro a ha hcompat
+        by_cases halt : a < m
+        · exact hg a halt (fun b hb hblt => hcompat b hb hblt)
+        · have he : a = m := by omega
+          subst a
+          have hnew : compatible n m B = true :=
+            (compatible_iff n m B).mpr (fun b hb => hcompat b hb (hr b hb))
+          exact False.elim (hc hnew)
+
+def greedyOffsets (n : Nat) : List Nat := scan n n
 
 /-- Prime offset seven is accepted even though the translate has small factor five. -/
 theorem nonforcedPrimeAccepted : 7 ∈ greedyOffsets 12 := by decide
@@ -58,6 +132,21 @@ structure AnchoredHistory (n : Nat) (A : List Nat) : Prop where
   compatible : ∀ a b, a ∈ A → b ∈ A → a ≠ b → Nat.gcd (n - a) (n - b) = 1
   greedy : ∀ a, 1 ≤ a → a < n →
     (∀ b, b ∈ A → b < a → Nat.gcd (n - a) (n - b) = 1) → a ∈ A
+
+/-- The executable scan satisfies the complete chronological Greedy predicate for all n>0. -/
+theorem scan_is_anchored (n : Nat) (hn : 0 < n) : AnchoredHistory n (scan n n) := by
+  obtain ⟨hr, hp, hc⟩ := scan_invariant n n
+  refine ⟨?_, hr, hp, ?_⟩
+  · apply hc 0 hn
+    intro b hb hblt
+    omega
+  · intro a ha han hcompatible
+    exact hc a han hcompatible
+
+
+/-- The canonical executable scan satisfies the anchored greedy specification. -/
+theorem greedyOffsets_history (n : Nat) (hn : 0 < n) : AnchoredHistory n (greedyOffsets n) :=
+  scan_is_anchored n hn
 
 /-- Consecutive translates are always coprime. -/
 theorem consecutiveCoprime {n : Nat} (hn : 0 < n) : Nat.gcd (n - 1) n = 1 := by
@@ -133,5 +222,15 @@ theorem laterOwnerFalsifiesConverse :
     2 ∈ greedyOffsets 11 ∧ 8 ∉ greedyOffsets 11 := by decide
 
 #print axioms laterOwnerFalsifiesConverse
+
+/-- The infinite congruence-class obstruction applies to the actual executable scan. -/
+theorem elevenRejectedExecutable (k : Nat) (hk : 3 ≤ k) :
+    11 ∉ greedyOffsets (5 * k + 1) := by
+  exact elevenRejectedOnProgression k hk _ (greedyOffsets_history _ (by omega))
+
+#print axioms scan_invariant
+#print axioms scan_is_anchored
+#print axioms greedyOffsets_history
+#print axioms elevenRejectedExecutable
 
 end Erdos460.PrimeBand
