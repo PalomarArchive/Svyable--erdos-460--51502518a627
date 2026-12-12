@@ -4,8 +4,12 @@
 
 This branch adds a finite arithmetic restriction at one actual endpoint.
 It does not prove the global weighted owner-excess estimate or Erdős #460.
-The source and its replay gate are intended for Lean 4.36.0; a successful
-replay and exact-head CI must be reported separately.
+The finite Lean core has passed a local warning-as-error build on Lean
+4.36.0, with 14 exact named declarations using only standard foundational
+axioms. Proof source blob: 86bed5cfbb92989c80a6fdc22c277eeddadbffef.
+The complete local gate also passed the separate leanchecker replay and
+both independent Python modes, ending with COOWNER_CLUSTER_EXIT=0.
+Exact-head CI is a separate gate; see the pull request's current evidence.
 
 The only mathematical import is the existing main-branch
 AcquisitionFixedPoint.lean, blob
@@ -81,17 +85,26 @@ cluster_owner_product_cost gives
 
 This is a genuine product cost, not an injection into owner times.
 
-A written consequence quantifies the limited harmonic payment from one
-cluster. If its m distinct blocker labels have positive owners b<H and
-n>1, each owner can carry at most log(n)/log(Y+1) of those labels. Hence
+A written consequence preserves the actual harmonic payment from one
+cluster. Write a_d=tau(q_d)>0 and s_d=t-k*d. Distinctness within this
+cluster and the owner-fiber product give
 
-    W_out >= m*log(Y+1)/(H*log(n)),
+    sum_{d:a_d=a} log(q_d) <= log(n-a) <= log(n).
 
-where W_out sums 1/b over the distinct outside owners used by this one
-cluster. This logarithmic corollary is ordinary real arithmetic from the
-finite product bound; it is not an additional Lean-certified asymptotic
-estimate. It does not allow independently summing the same owner over
-different source clusters.
+Divide each fiber inequality by its actual owner a and sum. Since
+q_d>=Y+1 and a_d<s_d, for n>1 this proves
+
+    W_out >= [log(Y+1)/log(n)] * sum_d 1/(t-k*d),
+
+where W_out sums 1/a over the DISTINCT outside owners used by this one
+cluster. In particular, if all the backward rows are below H, this implies
+
+    W_out >= m*log(Y+1)/(H*log(n)).
+
+These logarithmic consequences are written deductions from the certified
+finite product bound. They are not additional Lean-certified asymptotic
+estimates. The individual backward endpoints remain intact, but the
+same owner cannot be charged again by summing another cluster's bound.
 
 ## Nonvacuous controls and falsifiers
 
@@ -145,9 +158,14 @@ With X=log n, the relevant global demand would need an assignment obeying
 
     sum_b (C_b(n) - X/(sqrt(log X)*b))_+ = o(X).
 
-Nothing here establishes that estimate. The finite product cost can be
-far too small to pay the global demand. Density-one progress and
-arbitrary-endpoint averaging are not substitutes for those quantifiers.
+Nothing here establishes that estimate. These are new backward shadow
+rows: their legal blocker labels need not be legal labels on the original
+#170 demand rows that sent traffic to the source owner. A transfer from
+original normalized load to shadow obligations is therefore still needed,
+as well as a bound preventing repeated charges across clusters and scales.
+The finite product cost can be far too small to pay the global demand.
+Density-one progress and endpoint averaging do not supply these missing
+same-endpoint implications.
 
 ## Verification and provenance
 
@@ -174,3 +192,33 @@ The elementary cancellation argument and the new code were derived in
 this work. Reusable prime-product induction is standard arithmetic.
 The existing repository is MIT licensed; no third-party proof source
 has been imported. Literature-wide priority has not been established.
+
+## Completed local replay
+
+The complete source-closure gate passed on Lean 4.36.0 compiler commit
+611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9. Both Lean modules compiled with
+warnings treated as errors; all 14 new named axiom reports were standard;
+the separate leanchecker process exited successfully; both normal and
+optimized Python completed through n=2000. Their counts matched a third,
+independently executed implementation.
+
+| Control | Count |
+|---|---:|
+| Actual endpoints | 1,999 |
+| Divisor shadow rows | 692,882 |
+| Actual blocker incidences | 842,443 |
+| Divisor-source pairs | 5,218 |
+| Arbitrary-modulus checks | 68,889 |
+| Nontrivial composite moduli | 757 |
+| Wheel-cluster pairs beyond the old offset bound | 29 |
+| Masked positive pairs | 8 |
+| Cluster pairs sharing an owner | 15 |
+| Owner-fiber products | 45 |
+
+The executed checker is blob 41480d32a85341e8b868512d19b5177a6dcc9c75;
+the compiled proof is blob 86bed5cfbb92989c80a6fdc22c277eeddadbffef.
+Both were compared with the committed remote files. This is local exact
+source-closure evidence, not a claim that an unrelated repository-wide
+Lake build or a pending Actions run has passed. The initial attempt was
+stopped by one deprecated simp lemma name; replacing dif_pos with
+dite_eq_left fixed that warning before the successful complete replay.
