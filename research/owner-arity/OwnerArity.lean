@@ -43,7 +43,7 @@ private theorem coprime_plus_two {P : ℕ} (hodd : P % 2 = 1) :
   have hd := Nat.dvd_sub hqn hqp
   have he : P+2-P = 2 := by omega
   rw [he] at hd
-  have hq2 : q = 2 := (Nat.prime_two.dvd_iff_eq hq.ne_one).mp hd
+  have hq2 : q = 2 := ((Nat.prime_two.dvd_iff_eq hq.ne_one).mp hd).symm
   exact odd_not_two_dvd hodd (hq2 ▸ hqp)
 
 /-- All arity tests are necessary and sufficient; ownership alone is not.
@@ -150,8 +150,8 @@ theorem skip_forces_owner {P B p : ℕ} {A : Finset ℕ}
     rw [he] at hgap
     have hqp : q = p := by
       rcases hq.dvd_mul.mp hgap with h2 | hp'
-      · exact (hq2 ((Nat.prime_two.dvd_iff_eq hq.ne_one).mp h2)).elim
-      · exact (hp.dvd_iff_eq hq.ne_one).mp hp'
+      · exact (hq2 (((Nat.prime_two.dvd_iff_eq hq.ne_one).mp h2).symm)).elim
+      · exact ((hp.dvd_iff_eq hq.ne_one).mp hp').symm
     exact hqp ▸ hqy
   change m ∈ A
   apply h.accept m (Finset.mem_Ico.mpr (by dsimp [m]; omega)) (by dsimp [m]; omega)
@@ -195,6 +195,7 @@ theorem skip_owner_card {P B : ℕ} {A F : Finset ℕ}
     intro p hp q hq he
     have hpp := (hF p hp).2.2.2.2
     have hqq := (hF q hq).2.2.2.2
+    change P-2*p = P-2*q at he
     omega
   have heq : (F.image (fun p : ℕ => P-2*p)).card = F.card :=
     Finset.card_image_iff.mpr hi
