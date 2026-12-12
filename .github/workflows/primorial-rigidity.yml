@@ -4,12 +4,14 @@ on:
     paths:
       - research/PrimorialRigidity.lean
       - research/check-primorial-rigidity.sh
+      - research/check-shadow-rigidity.py
       - research/AcquisitionFixedPoint.lean
       - .github/workflows/primorial-rigidity.yml
   pull_request:
     paths:
       - research/PrimorialRigidity.lean
       - research/check-primorial-rigidity.sh
+      - research/check-shadow-rigidity.py
       - research/AcquisitionFixedPoint.lean
       - .github/workflows/primorial-rigidity.yml
   workflow_dispatch:

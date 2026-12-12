@@ -256,4 +256,317 @@ theorem quiet_prefix_height {n D : Nat} (hDn : D < n)
 #print axioms first_escape
 #print axioms quiet_prefix_height
 
+/-- Absolute offset gap; avoids signed arithmetic in the core-only model. -/
+def gap (a b : Nat) : Nat := (a-b)+(b-a)
+
+theorem gap_dvd_mark {n a c q : Nat} (ha : a < n) (hc : c < n)
+    (hqa : q ∣ n-a) (hqg : q ∣ gap a c) : q ∣ n-c := by
+  by_cases h : a ≤ c
+  · have hg : gap a c = c-a := by unfold gap; omega
+    rw [hg] at hqg
+    have hd := Nat.dvd_sub hqa hqg
+    rwa [show (n-a)-(c-a)=n-c by omega] at hd
+  · have hg : gap a c = a-c := by unfold gap; omega
+    rw [hg] at hqg
+    have hd := Nat.dvd_add hqa hqg
+    rwa [show n-a+(a-c)=n-c by omega] at hd
+
+/-- A proposed blocker residue cannot contain two actual selections,
+even when one of them occurs after the rejected offset. -/
+theorem two_shadows_exclude {n a q b c : Nat} (ha : a < n)
+    (hq : Prime q) (hb : selected n b) (hc : selected n c)
+    (hne : b ≠ c) (hgb : q ∣ gap a b) (hgc : q ∣ gap a c) :
+    ¬ q ∣ n-a := by
+  intro hd
+  have hg := selected_greedy n
+  have hqb := gap_dvd_mark ha ((hg b).mp hb).1 hd hgb
+  have hqc := gap_dvd_mark ha ((hg c).mp hc).1 hd hgc
+  exact Nat.not_coprime_of_dvd_of_dvd hq.1 hqb hqc
+    (greedy_pairwise hg hb hc hne)
+
+/-- A residue-compatible blocker, as inferred solely from the observed
+prefix, with at most one selected offset in that residue class. -/
+def ShadowCandidate (n D a q b : Nat) : Prop :=
+  Prime q ∧ b < a ∧ selected n b ∧ q ∣ a-b ∧
+  ∀ c, c ≤ D → selected n c → q ∣ gap a c → c = b
+
+theorem rejection_has_blocker {n a : Nat} (ha : a < n)
+    (hno : ¬ selected n a) :
+    ∃ q b, Prime q ∧ b < a ∧ selected n b ∧ q ∣ n-a ∧ q ∣ n-b := by
+  by_cases hex : ∃ q b, Prime q ∧ b < a ∧ selected n b ∧ q ∣ n-a ∧ q ∣ n-b
+  · exact hex
+  · exfalso
+    apply hno
+    apply (selected_greedy n a).mpr
+    refine ⟨ha, ?_⟩
+    intro b hb hs
+    apply (coprime_iff_no_common_prime (by omega : 0 < n-a)).mpr
+    intro q hq hqa hqb
+    exact hex ⟨q,b,hq,hb,hs,hqa,hqb⟩
+
+/-- Exact backward reconstruction: rejection is equivalent to a
+unique-shadow candidate whose residue is realized by the endpoint. -/
+theorem rejection_iff_shadow {n D a : Nat} (ha : a < n) (_haD : a ≤ D) :
+    ¬ selected n a ↔ ∃ q b, ShadowCandidate n D a q b ∧ q ∣ n-a := by
+  constructor
+  · intro hno
+    obtain ⟨q,b,hq,hba,hb,hqa,hqb⟩ := rejection_has_blocker ha hno
+    have hgap := Nat.dvd_sub hqb hqa
+    rw [show (n-b)-(n-a)=a-b by omega] at hgap
+    have hg : q ∣ gap a b := by
+      rw [show gap a b = a-b by unfold gap; omega]
+      exact hgap
+    refine ⟨q,b,⟨hq,hba,hb,hgap,?_⟩,hqa⟩
+    intro c _ hc hgc
+    by_cases h : c=b
+    · exact h
+    · exact False.elim (two_shadows_exclude ha hq hb hc (Ne.symm h) hg hgc hqa)
+  · rintro ⟨q,b,⟨hq,hba,hb,hgap,_⟩,hqa⟩ hs
+    have hg := selected_greedy n
+    have hgb : q ∣ gap a b := by
+      rw [show gap a b = a-b by unfold gap; omega]
+      exact hgap
+    have hqb := gap_dvd_mark ha ((hg b).mp hb).1 hqa hgb
+    exact Nat.not_coprime_of_dvd_of_dvd hq.1 hqa hqb (((hg a).mp hs).2 b hba hb)
+
+/-- A known anchor prime cannot label a positive actual owner. -/
+theorem positive_owner_excludes_anchor {n b q : Nat}
+    (hb : selected n b) (hbpos : 0 < b) (hq : Prime q)
+    (hqb : q ∣ n-b) : ¬ q ∣ n := by
+  intro hqn
+  have hg := selected_greedy n
+  have h0 := greedy_zero hg (by have := ((hg b).mp hb).1; omega)
+  have hc : Nat.Coprime (n-b) n := by
+    simpa using greedy_pairwise hg hb h0 (by omega : b ≠ 0)
+  exact Nat.not_coprime_of_dvd_of_dvd hq.1 hqb hqn hc
+
+/-- After eliminating candidates at known anchor primes for positive
+owners, a singleton remaining candidate forces its exact residue. -/
+theorem singleton_shadow_residue {n D a p b : Nat} {known : List Nat}
+    (ha : a < n) (haD : a ≤ D) (hno : ¬ selected n a)
+    (hknown : ∀ q ∈ known, q ∣ n)
+    (hunique : ∀ q c, ShadowCandidate n D a q c →
+      (c=0 ∨ q ∉ known) → q=p ∧ c=b) :
+    p ∣ n-a ∧ selected n b ∧ p ∣ n-b := by
+  obtain ⟨q,c,hcand,hqa⟩ := (rejection_iff_shadow ha haD).mp hno
+  obtain ⟨hq,hca,hc,hgap,hshadow⟩ := hcand
+  have hg : q ∣ gap a c := by
+    rw [show gap a c = a-c by unfold gap; omega]
+    exact hgap
+  have hqc := gap_dvd_mark ha ((selected_greedy n c).mp hc).1 hqa hg
+  have hsurvive : c=0 ∨ q ∉ known := by
+    by_cases h : c=0
+    · exact Or.inl h
+    · exact Or.inr (fun hm => positive_owner_excludes_anchor hc (by omega) hq hqc (hknown q hm))
+  obtain ⟨he,hce⟩ := hunique q c ⟨hq,hca,hc,hgap,hshadow⟩ hsurvive
+  subst q
+  subst c
+  exact ⟨hqa,hc,hqc⟩
+
+/-- If the rejected offset has only one prime factor and every
+possible positive blocker is eliminated, that prime is an anchor.
+The offset need not be prime (prime powers are permitted). -/
+theorem shadow_infers_anchor {n D a p : Nat} {known : List Nat}
+    (ha : a < n) (haD : a ≤ D) (hno : ¬ selected n a)
+    (hsupport : ∀ q, Prime q → q ∣ a → q = p)
+    (hknown : ∀ q ∈ known, q ∣ n)
+    (hmask : ∀ q b, ShadowCandidate n D a q b → 0 < b → q ∈ known) :
+    p ∣ n := by
+  obtain ⟨q,b,hcand,hqa⟩ := (rejection_iff_shadow ha haD).mp hno
+  have hb0 : b=0 := by
+    by_cases he : b=0
+    · exact he
+    · have hpos : 0 < b := by omega
+      have hg : q ∣ gap a b := by
+        rw [show gap a b = a-b by unfold gap; have := hcand.2.1; omega]
+        exact hcand.2.2.2.1
+      have hqb := gap_dvd_mark ha ((selected_greedy n b).mp hcand.2.2.1).1 hqa hg
+      exact False.elim (positive_owner_excludes_anchor hcand.2.2.1 hpos hcand.1 hqb
+        (hknown q (hmask q b hcand hpos)))
+  subst b
+  have hd : q ∣ a := by simpa using hcand.2.2.2.1
+  have he := hsupport q hcand.1 hd
+  subst q
+  have hdiv := Nat.dvd_add hqa hd
+  rwa [show n-a+a=n by omega] at hdiv
+
+/-- Each trace step is certified from the same actual prefix and
+previously inferred anchors, with no assumed endpoint factorization. -/
+inductive AnchorTrace (n D : Nat) : List Nat → Prop
+  | nil : AnchorTrace n D []
+  | step {known : List Nat} {p a : Nat} :
+      AnchorTrace n D known → Prime p → a < n → a ≤ D → ¬ selected n a →
+      (∀ q, Prime q → q ∣ a → q = p) →
+      (∀ q b, ShadowCandidate n D a q b → 0 < b → q ∈ known) →
+      AnchorTrace n D (p::known)
+
+
+
+theorem trace_sound {n D : Nat} {known : List Nat}
+    (h : AnchorTrace n D known) :
+    ∀ q ∈ known, Prime q ∧ q ∣ n := by
+  induction h with
+  | nil => simp
+  | @step known p a ht hp ha haD hno hs hm ih =>
+    have hd := shadow_infers_anchor ha haD hno hs (fun q hq => (ih q hq).2) hm
+    intro q hq
+    rcases List.mem_cons.mp hq with he | htail
+    · subst q
+      exact ⟨hp,hd⟩
+    · exact ih q htail
+
+/-- A sparse-prefix certificate yields an explicit CRT modulus and
+endpoint height lower bound even if many offsets are selected. -/
+theorem trace_modulus {n D : Nat} {known : List Nat}
+    (h : AnchorTrace n D known) (hnodup : known.Nodup) :
+    known.prod ∣ n :=
+  product_prime_dvd known n (fun q hq => (trace_sound h q hq).1)
+    hnodup (fun q hq => (trace_sound h q hq).2)
+
+theorem trace_height {n D : Nat} {known : List Nat}
+    (h : AnchorTrace n D known) (hnodup : known.Nodup) (hn : 0 < n) :
+    known.prod ≤ n :=
+  Nat.le_of_dvd hn (trace_modulus h hnodup)
+
+#print axioms gap_dvd_mark
+#print axioms two_shadows_exclude
+#print axioms rejection_has_blocker
+#print axioms rejection_iff_shadow
+#print axioms positive_owner_excludes_anchor
+#print axioms singleton_shadow_residue
+#print axioms shadow_infers_anchor
+#print axioms trace_sound
+#print axioms trace_modulus
+#print axioms trace_height
+
+private theorem prime2 : Prime 2 := by
+  refine ⟨by decide, ?_⟩
+  intro d hd
+  have hl := Nat.le_of_dvd (by decide : 0 < 2) hd
+  have h0 : d ≠ 0 := by intro h; subst d; simp at hd
+  omega
+
+private theorem prime3 : Prime 3 := by
+  refine ⟨by decide, ?_⟩
+  intro d hd
+  have hl := Nat.le_of_dvd (by decide : 0 < 3) hd
+  have h0 : d ≠ 0 := by intro h; subst d; simp at hd
+  by_cases h : d=2
+  · subst d; simp at hd
+  · omega
+
+private theorem prime7 : Prime 7 := by
+  refine ⟨by decide, ?_⟩
+  intro d hd
+  have hl := Nat.le_of_dvd (by decide : 0 < 7) hd
+  have h0 : d ≠ 0 := by intro h; subst d; simp at hd
+  have h : d=1 ∨ d=2 ∨ d=3 ∨ d=4 ∨ d=5 ∨ d=6 ∨ d=7 := by omega
+  rcases h with rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> simp_all
+
+/-- One rejected offset at 2 certifies the first anchor. -/
+theorem trace_seed_two {n D : Nat} (hn : 2<n) (hD : 2≤D)
+    (hno : ¬ selected n 2) : AnchorTrace n D [2] := by
+  apply AnchorTrace.step (known:=[]) (p:=2) (a:=2) AnchorTrace.nil prime2 hn hD hno
+  · intro q hq hd
+    exact (prime2.2 q hd).resolve_left (by have := hq.1; omega)
+  · intro q b hc hb
+    obtain ⟨hq,hba,_,hd,_⟩ := hc
+    have hqle := Nat.le_of_dvd (by omega : 0<2-b) hd
+    have := hq.1
+    omega
+
+private theorem mask_seven {n : Nat} (hn : 13<n) (h2 : 2∣n)
+    (h13 : selected n 13) :
+    ∀ q b, ShadowCandidate n 13 7 q b → 0 < b → q ∈ [2] := by
+  intro q b hc hb
+  obtain ⟨hq,hba,hbs,hgap,hunique⟩ := hc
+  have hqle := Nat.le_of_dvd (by omega : 0<7-b) hgap
+  have hqmin := hq.1
+  have hcases : q=2 ∨ q=3 ∨ q=4 ∨ q=5 ∨ q=6 := by omega
+  rcases hcases with h|h|h|h|h
+  · subst q; simp
+  · subst q
+    have h1 := hunique 1 (by decide) (one_selected (by omega)) (by decide)
+    have h13' := hunique 13 (by decide) h13 (by decide)
+    omega
+  · subst q
+    have hh := hq.2 2 (by decide)
+    omega
+  · subst q
+    have hb2 : b=2 := by omega
+    subst b
+    exact False.elim (anchor_blocks (by decide) prime2 (by decide : 2∣2) h2 hbs)
+  · subst q
+    have hh := hq.2 2 (by decide)
+    omega
+
+/-- A two-rejection sparse prefix with a later shadow forces 14|n,
+without supplying either prime factor of n as input. -/
+theorem trace_two_seven {n : Nat} (hn : 13<n)
+    (h2 : ¬ selected n 2) (h7 : ¬ selected n 7)
+    (h13 : selected n 13) : AnchorTrace n 13 [7,2] := by
+  have ht : AnchorTrace n 13 [2] := trace_seed_two (by omega) (by decide) h2
+  have hd : 2∣n := (trace_sound ht 2 (by simp)).2
+  apply AnchorTrace.step ht prime7 (a:=7) (by omega) (by decide) h7
+  · intro q hq hdiv
+    exact (prime7.2 q hdiv).resolve_left (by have := hq.1; omega)
+  · exact mask_seven hn hd h13
+
+theorem sparse_prefix_fourteen_dvd {n : Nat} (hn : 13<n)
+    (h2 : ¬ selected n 2) (h7 : ¬ selected n 7)
+    (h13 : selected n 13) : 14∣n := by
+  have ht := trace_two_seven hn h2 h7 h13
+  exact trace_modulus ht (by decide)
+
+private theorem n14_last : selected 14 13 :=
+  (greedy_iff_fresh (selected_greedy 14) 13).mpr (unit_mark_selected (by decide : 0<14))
+
+private theorem n14_reject_seven : ¬ selected 14 7 :=
+  anchor_blocks (by decide) prime7 (by decide) (by decide)
+
+/-- A genuine endpoint shows why later selected offsets, not just the
+earliest-owner chronology, matter. At cutoff 7, the label 3 / owner 1
+survives the geometric candidate test; at cutoff 13 it does not. -/
+theorem n14_late_shadow_control :
+    ShadowCandidate 14 7 7 3 1 ∧ ¬ ShadowCandidate 14 13 7 3 1 := by
+  constructor
+  · refine ⟨prime3,by decide,one_selected (by decide),by decide,?_⟩
+    intro c hcd hcs hgc
+    have hh : c=1 ∨ c=4 ∨ c=7 := by unfold gap at hgc; omega
+    rcases hh with h|h|h
+    · exact h
+    · subst c
+      exact False.elim (anchor_blocks (by decide) prime2 (by decide : 2∣4)
+        (by decide : 2∣14) hcs)
+    · subst c
+      exact False.elim (n14_reject_seven hcs)
+  · intro hc
+    have he := hc.2.2.2.2 13 (by decide) n14_last (by decide)
+    omega
+
+theorem n14_trace_control : AnchorTrace 14 13 [7,2] :=
+  trace_two_seven (by decide)
+    (anchor_blocks (by decide) prime2 (by decide) (by decide))
+    n14_reject_seven n14_last
+
+#print axioms trace_seed_two
+#print axioms trace_two_seven
+#print axioms sparse_prefix_fourteen_dvd
+#print axioms n14_late_shadow_control
+#print axioms n14_trace_control
+
+/-- Dropping the later selected shadow is not valid: the actual
+n=16 history rejects both 2 and 7 without 14 dividing the endpoint. -/
+theorem n16_missing_shadow_falsifier :
+    ¬ selected 16 2 ∧ ¬ selected 16 7 ∧ ¬ selected 16 13 ∧ ¬ 14∣16 := by
+  have h1 : selected 16 1 := one_selected (by decide)
+  have no3 (a : Nat) (ha : 1<a) (hd : 3∣16-a) : ¬ selected 16 a := by
+    intro hs
+    exact Nat.not_coprime_of_dvd_of_dvd prime3.1 hd (by decide : 3∣16-1)
+      (((selected_greedy 16 a).mp hs).2 1 ha h1)
+  exact ⟨anchor_blocks (by decide) prime2 (by decide) (by decide),
+    no3 7 (by decide) (by decide), no3 13 (by decide) (by decide), by decide⟩
+
+#print axioms n16_missing_shadow_falsifier
+
 end Erdos460.PrimorialRigidity
