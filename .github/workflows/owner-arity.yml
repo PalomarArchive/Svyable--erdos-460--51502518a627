@@ -43,8 +43,44 @@ jobs:
           import re
           from pathlib import Path
           s = Path('/tmp/owner-arity-axioms.txt').read_text()
-          rows = re.findall(r'depends on axioms: \[([^\]]*)\]', s)
-          assert len(rows)+s.count('does not depend on any axioms')==14, s
-          for row in rows:
-              assert {x.strip() for x in row.split(',') if x.strip()} <= {'propext','Classical.choice','Quot.sound'}, row
+          names = {
+              'greedy_iff_local_all', 'true_takes_hole', 'skip_forces_owner',
+              'skip_owner_card', 'skip_local', 'arity_obstruction',
+              'true_prefix_no_odd_factor', 'actual107_greedy', 'fake107_skip',
+              'fake107_owners', 'fake107_binary', 'fake107_not_ternary',
+              'fake107_not_greedy', 'fake107_cover',
+          }
+          expected = {'Erdos460.OwnerArity.' + name for name in names}
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          pattern = r"'([^']+)'\s+(?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+          def audit(text):
+              reports = {}
+              for name, axioms in re.findall(pattern, text):
+                  if name not in expected or name in reports:
+                      raise ValueError('unexpected or duplicate axiom report: ' + name)
+                  used = {a.strip() for a in axioms.split(',') if a.strip()}
+                  if not used <= allowed:
+                      raise ValueError('nonstandard axioms for ' + name + ': ' + repr(used))
+                  reports[name] = used
+              if set(reports) != expected:
+                  raise ValueError('missing axiom reports: ' + repr(expected - set(reports)))
+              return reports
+          audit(s)
+          free = '\n'.join("'" + name + "' does not depend on any axioms" for name in sorted(expected))
+          audit(free)
+          first = sorted(expected)[0]
+          controls = [
+              free + "\n'" + first + "' does not depend on any axioms",
+              '\n'.join(free.splitlines()[1:]),
+              free.replace('does not depend on any axioms', 'depends on axioms: [sorryAx]', 1),
+              free.replace('does not depend on any axioms', 'depends on axioms: malformed', 1),
+          ]
+          for bad in controls:
+              try:
+                  audit(bad)
+              except ValueError:
+                  pass
+              else:
+                  raise ValueError('invalid audit control was accepted')
+          print('14 exact named axiom reports passed; four negative audit controls rejected.')
           PY
