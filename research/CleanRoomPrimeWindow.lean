@@ -454,4 +454,470 @@ theorem fourY_extension_falsifier :
 #print axioms odd_divisor_double_stride
 #print axioms witness_above_prefix
 
+
+/-- Any composite nonunit has two nonunit factors. -/
+theorem factor_nonprime {m : Nat} (hm : 1 < m)
+    (hnot : ¬ PrimeDiv m) :
+    ∃ u v, 1 < u ∧ 1 < v ∧ m = u*v := by
+  have hproper : ∃ u, 1 < u ∧ u ∣ m ∧ u < m := by
+    apply Classical.byContradiction
+    intro hnone
+    apply hnot
+    refine ⟨hm,?_⟩
+    intro u hu hud
+    by_cases he : u=m
+    · exact he
+    · have hle := Nat.le_of_dvd (by omega : 0<m) hud
+      exact False.elim (hnone ⟨u,hu,hud,by omega⟩)
+  obtain ⟨u,hu,hud,hult⟩ := hproper
+  obtain ⟨v,he⟩ := hud
+  refine ⟨u,v,hu,?_,he⟩
+  by_cases hv : v=0
+  · rw [hv] at he
+    simp at he
+    omega
+  by_cases hv : v=1
+  · rw [hv] at he
+    simp at he
+    omega
+  · omega
+
+/-- The anchor forces every nonunit factor of a positive selected
+    offset to exceed the complete prime-loaded cutoff Y. -/
+theorem selected_factor_above_Y {n Y b u : Nat} {S : Nat → Prop}
+    (hs : Schedule n S)
+    (hprim : ∀ p, PrimeDiv p → p ≤ Y → p ∣ n)
+    (hb : S b) (hb0 : 0<b) (hu : 1<u) (hub : u ∣ b) : Y<u := by
+  obtain ⟨p,hp,hpu⟩ := prime_factor u hu
+  have hpdivb : p ∣ b := Nat.dvd_trans hpu hub
+  by_cases hpy : p ≤ Y
+  · exact False.elim (selected_no_anchor_divisor hs hb hb0 hp.1 hpdivb
+      (hprim p hp hpy))
+  · have hple := Nat.le_of_dvd (by omega : 0<u) hpu
+    omega
+
+/-- No selected offset 2≤b≤3Y can be composite, since two
+    nonunit factors each exceed Y and their product would exceed 3Y.
+    Thus the first-window prime classification applies to *every*
+    possible later positive owner, not merely to chosen prime owners. -/
+theorem short_selected_prime {n Y b : Nat} {S : Nat → Prop}
+    (hs : Schedule n S) (hY : 2≤Y)
+    (hprim : ∀ p, PrimeDiv p → p ≤ Y → p ∣ n)
+    (hb : S b) (hb2 : 1<b) (hb3 : b<3*Y) : PrimeDiv b := by
+  apply Classical.byContradiction
+  intro hcomp
+  obtain ⟨u,v,hu,hv,he⟩ := factor_nonprime hb2 hcomp
+  have huY := selected_factor_above_Y hs hprim hb (by omega) hu
+    (by rw [he]; exact Nat.dvd_mul_right u v)
+  have hvY := selected_factor_above_Y hs hprim hb (by omega) hv
+    (by rw [he]; exact Nat.dvd_mul_left v u)
+  have hu3 : 3 ≤ u := by omega
+  have hv1 : Y+1 ≤ v := by omega
+  have hmul := Nat.mul_le_mul hu3 hv1
+  rw [he] at hb3
+  omega
+
+/-- Beyond the first window, the parity of actual selected offsets
+    leaves exactly the double stride for every positive owner b≥2.
+    This is sharp over (Y,5Y]: q-b<4Y<4p. -/
+theorem odd_divisor_double_lt_four {Y p d : Nat}
+    (hpY : Y<p) (hpo : p%2=1)
+    (hd0 : 0<d) (hde : d%2=0) (hdY : d<4*Y)
+    (hpd : p∣d) : d=2*p := by
+  obtain ⟨k,hk⟩ := hpd
+  have hkpos : 0<k := by
+    by_cases hz : k=0
+    · subst k; simp at hk; omega
+    · omega
+  have hklt : k<4 := by
+    apply Classical.byContradiction
+    intro hnot
+    have hlow := Nat.mul_le_mul_left p (by omega : 4≤k)
+    omega
+  have hc : k=1 ∨ k=2 ∨ k=3 := by omega
+  rcases hc with hz | hz | hz
+  · subst k; simp only [Nat.mul_one] at hk; omega
+  · subst k; omega
+  · subst k; omega
+
+/-- Owner 1 has an additional *fourfold* stride in the 5Y window:
+    positive even multiples of an odd p>Y below 5Y are 2p or 4p. -/
+theorem odd_divisor_two_or_four_lt_five {Y p d : Nat}
+    (hpY : Y<p) (hpo : p%2=1)
+    (hd0 : 0<d) (hde : d%2=0) (hdY : d<5*Y)
+    (hpd : p∣d) : d=2*p ∨ d=4*p := by
+  obtain ⟨k,hk⟩ := hpd
+  have hkpos : 0<k := by
+    by_cases hz : k=0
+    · subst k; simp at hk; omega
+    · omega
+  have hklt : k<5 := by
+    apply Classical.byContradiction
+    intro hnot
+    have hlow := Nat.mul_le_mul_left p (by omega : 5≤k)
+    omega
+  have hc : k=1 ∨ k=2 ∨ k=3 ∨ k=4 := by omega
+  rcases hc with hz | hz | hz | hz
+  · subst k; simp only [Nat.mul_one] at hk; omega
+  · subst k; exact Or.inl (by omega)
+  · subst k; omega
+  · subst k; exact Or.inr (by omega)
+
+/-- Any real selected owner at b kills later q whenever a prime
+    dividing n-b divides the *actual* offset gap q-b. -/
+theorem selected_owner_blocks_gap {n q b p : Nat} {S : Nat → Prop}
+    (hs : Schedule n S) (hb : S b) (hbq : b<q) (hqn : q<n)
+    (hp : 1<p) (hpb : p∣n-b) (hgap : p∣q-b) : ¬ S q := by
+  intro hsq
+  have hsub : (n-b)-(q-b)=n-q := by omega
+  have hpq : p∣n-q := by
+    rw [←hsub]
+    exact Nat.dvd_sub hpb hgap
+  have he := hs.2.2.1 b q p hb hsq hp hpb hpq
+  omega
+
+/-- The early first-window selection certificate requires NO Run predicate. -/
+def EarlyCertificate (n Y b : Nat) : Prop :=
+  PrimeDiv b ∧ Y<b ∧ b<3*Y ∧ b<n ∧ ¬b∣n ∧
+    ¬∃ r, PrimeDiv r ∧ Y<r ∧ r∣n-1 ∧ b=2*r+1
+
+/-- An exact late owner is a *prime* already decided by the initial
+    window. Thus this predicate contains no independent owner choices. -/
+def LateDoubleHit (n Y q : Nat) : Prop :=
+  ∃ b p, EarlyCertificate n Y b ∧ PrimeDiv p ∧ Y<p ∧
+    p∣n-b ∧ q=b+2*p
+
+/-- An owner-1 hit may use either 2p or 4p before q reaches 5Y. -/
+def OneHitFive (n Y q : Nat) : Prop :=
+  ∃ p, PrimeDiv p ∧ Y<p ∧ p∣n-1 ∧
+    (q=2*p+1 ∨ q=4*p+1)
+
+/-- Completeness of the previously certified prime window extends to
+    every possible later b satisfying EarlyCertificate. -/
+theorem early_certificate_iff {n Y b : Nat} {S : Nat → Prop}
+    (hs : Schedule n S) (hY : 2≤Y)
+    (hprim : ∀ p, PrimeDiv p → p ≤ Y → p ∣ n)
+    (hbY : Y<b) (hb3 : b<3*Y) (hbn : b<n)
+    (hbp : PrimeDiv b) :
+    EarlyCertificate n Y b ↔ S b := by
+  change (PrimeDiv b ∧ Y<b ∧ b<3*Y ∧ b<n ∧ ¬b∣n ∧
+    ¬∃ r, PrimeDiv r ∧ Y<r ∧ r∣n-1 ∧ b=2*r+1) ↔ S b
+  constructor
+  · intro hh
+    apply (prime_window_iff hs hY hprim hbp hbY (by omega) hbn).mpr
+    exact ⟨hh.2.2.2.2.1,hh.2.2.2.2.2⟩
+  · intro hsb
+    have hh := (prime_window_iff hs hY hprim hbp hbY (by omega) hbn).mp hsb
+    exact ⟨hbp,hbY,hb3,hbn,hh.1,hh.2⟩
+
+/-- A 5Y prime-offset rejection has precisely two kinds of positive
+    actual owner: 1 with stride 2p/4p, or an earlier selected prime
+    b in (Y,3Y) with the strictly doubled stride q=b+2p.
+    The latter is resolved via EarlyCertificate, hence NO free
+    greedy-history predicate survives in the conclusion. -/
+theorem five_window_rejection_necessary {n Y q : Nat} {S : Nat → Prop}
+    (hs : Schedule n S) (hY : 2≤Y)
+    (hprim : ∀ p, PrimeDiv p → p ≤ Y → p ∣ n)
+    (hq : PrimeDiv q) (hqY : Y<q) (hq5 : q≤5*Y)
+    (hqn : q<n) (hnq : ¬q∣n) (hnot : ¬S q) :
+    OneHitFive n Y q ∨ LateDoubleHit n Y q := by
+  obtain ⟨b,d,hb,hbq,hd,hpd,hpb⟩ :=
+    hs.2.2.2 q (by omega) hqn hnot
+  obtain ⟨p,hp,hpdiv⟩ := prime_factor d hd
+  have hpnq : p∣n-q := Nat.dvd_trans hpdiv hpd
+  have hpnb : p∣n-b := Nat.dvd_trans hpdiv hpb
+  have hpY := witness_above_prefix hprim hq hqY
+    (Nat.le_of_lt hqn) hnq hp hpnq
+  have hpo := large_prime_odd hY hp hpY
+  have hqo := large_prime_odd hY hq hqY
+  by_cases hb0 : b=0
+  · subst b
+    have hpn : p∣n := by simpa using hpnb
+    have hpq : p∣q := by
+      have hh := Nat.dvd_sub hpn hpnq
+      rw [Nat.sub_sub_self (Nat.le_of_lt hqn)] at hh
+      exact hh
+    have he := hq.2 p hp.1 hpq
+    exact False.elim (hnq (he ▸ hpn))
+  by_cases hb1 : b=1
+  · subst b
+    have hgap : p∣q-1 := by
+      have hh := Nat.dvd_sub hpnb hpnq
+      have he : (n-1)-(n-q)=q-1 := by omega
+      rwa [he] at hh
+    have hde : (q-1)%2=0 := by omega
+    have hstr := odd_divisor_two_or_four_lt_five hpY hpo
+      (by omega : 0<q-1) hde (by omega : q-1<5*Y) hgap
+    left
+    refine ⟨p,hp,hpY,hpnb,?_⟩
+    rcases hstr with hh | hh
+    · exact Or.inl (by omega)
+    · exact Or.inr (by omega)
+  have hb2 : 1<b := by omega
+  have hbY := selected_above_prefix hs hprim hb hb2
+  have h2n : 2∣n := hprim 2 ⟨by decide,by
+    intro x hx hxd
+    have hle := Nat.le_of_dvd (by decide : 0<2) hxd
+    omega⟩ (by omega)
+  have hbo := selected_odd hs h2n hb (by omega)
+  have hgap : p∣q-b := by
+    have hh := Nat.dvd_sub hpnb hpnq
+    have he : (n-b)-(n-q)=q-b := by omega
+    rwa [he] at hh
+  have hde : (q-b)%2=0 := by omega
+  have hstr := odd_divisor_double_lt_four hpY hpo
+    (by omega : 0<q-b) hde (by omega : q-b<4*Y) hgap
+  have hb3 : b<3*Y := by omega
+  have hbp := short_selected_prime hs hY hprim hb hb2 hb3
+  have hearly : EarlyCertificate n Y b :=
+    (early_certificate_iff hs hY hprim hbY hb3 (hs.2.1 b hb) hbp).mpr hb
+  right
+  exact ⟨b,p,hearly,hp,hpY,hpnb,by omega⟩
+
+/-- First truly history-free 5Y closure: after the initial prime
+    window, every further rejection is encoded by n, n-1, and actual
+    doubled prime products. There are no arbitrary prime assignments. -/
+theorem five_window_arithmetic_iff {n Y q : Nat} {S : Nat → Prop}
+    (hs : Schedule n S) (hY : 2≤Y)
+    (hprim : ∀ p, PrimeDiv p → p ≤ Y → p ∣ n)
+    (hq : PrimeDiv q) (hqY : Y<q) (hq5 : q≤5*Y)
+    (hqn : q<n) :
+    S q ↔ (¬q∣n) ∧ ¬OneHitFive n Y q ∧ ¬LateDoubleHit n Y q := by
+  constructor
+  · intro hsq
+    have hnq : ¬q∣n := by
+      intro hqdiv
+      have hdiv : q ∣ n-q := Nat.dvd_sub hqdiv (Nat.dvd_refl q)
+      have he := hs.2.2.1 0 q q hs.1 hsq hq.1
+        (by simpa using hqdiv) hdiv
+      omega
+    refine ⟨hnq,?_,?_⟩
+    · intro ⟨p,hp,hpY,hpn1,hstr⟩
+      have hs1 := one_selected hs (by omega : 1<n)
+      have hpqgap : p∣q-1 := by
+        rcases hstr with he | he
+        · rw [he]; have h : (2*p+1)-1=p*2 := by omega
+          rw [h]; exact Nat.dvd_mul_right p 2
+        · rw [he]; have h : (4*p+1)-1=p*4 := by omega
+          rw [h]; exact Nat.dvd_mul_right p 4
+      exact (selected_owner_blocks_gap hs hs1 (by omega) hqn hp.1
+        hpn1 hpqgap) hsq
+    · intro ⟨b,p,hearly,hpp,hpY,hpnb,he⟩
+      have hsb := (early_certificate_iff hs hY hprim
+        hearly.2.1 hearly.2.2.1 hearly.2.2.2.1 hearly.1).mp hearly
+      have hgap : p∣q-b := by
+        rw [he]
+        have hh : (b+2*p)-b=p*2 := by omega
+        rw [hh]
+        exact Nat.dvd_mul_right p 2
+      exact (selected_owner_blocks_gap hs hsb (by omega) hqn
+        hpp.1 hpnb hgap) hsq
+  · intro ⟨hnq,hnone,hnolate⟩
+    apply Classical.byContradiction
+    intro hnot
+    rcases five_window_rejection_necessary hs hY hprim hq hqY
+      hq5 hqn hnq hnot with h | h
+    · exact hnone h
+    · exact hnolate h
+
+/-- The three-prime-window result is recovered as the special case:
+    there is no late owner b>Y with gap 2p>2Y below q≤3Y. -/
+theorem late_hit_implies_beyond_threeY {n Y q : Nat}
+    (h : LateDoubleHit n Y q) : 3*Y<q := by
+  obtain ⟨b,p,hearly,hpp,hpY,hdiv,he⟩ := h
+  have hbY := hearly.2.1
+  omega
+
+#print axioms factor_nonprime
+#print axioms selected_factor_above_Y
+#print axioms short_selected_prime
+#print axioms odd_divisor_double_lt_four
+#print axioms odd_divisor_two_or_four_lt_five
+#print axioms selected_owner_blocks_gap
+#print axioms early_certificate_iff
+#print axioms five_window_rejection_necessary
+#print axioms five_window_arithmetic_iff
+#print axioms late_hit_implies_beyond_threeY
+
+
+/-- Exact rational cost of a finite list of offsets, for any predicate.
+    This is a finite interface, not an asymptotic statement. -/
+noncomputable def weightedOffsets (P : Nat → Prop) (xs : List Nat) : Rat :=
+  (xs.map fun a => @ite Rat (P a) (Classical.propDecidable _) (1/(a:Rat)) 0).sum
+
+/-- If two predicates agree on each listed offset then their exact
+    reciprocal costs agree. Unlike prefix-only CRT replay, the chosen
+    list and all weights remain attached to the SAME endpoint. -/
+theorem weightedOffsets_congr (P Q : Nat → Prop) :
+    ∀ xs : List Nat, (∀ a, a ∈ xs → (P a ↔ Q a)) →
+      weightedOffsets P xs = weightedOffsets Q xs := by
+  classical
+  intro xs
+  induction xs with
+  | nil =>
+      intro _
+      rfl
+  | cons a xs ih =>
+      intro h
+      have ha := h a (by simp)
+      have ht : ∀ b, b ∈ xs → (P b ↔ Q b) := by
+        intro b hb
+        exact h b (by simp [hb])
+      have hh := ih ht
+      have he : (if P a then (1:Rat)/(a:Rat) else 0) =
+          (if Q a then (1:Rat)/(a:Rat) else 0) := by
+        by_cases hpa : P a
+        · simp [hpa,ha.mp hpa]
+        · have hqa : ¬Q a := by intro hq; exact hpa (ha.mpr hq)
+          simp [hpa,hqa]
+      simp only [weightedOffsets,List.map_cons,List.sum_cons] at *
+      rw [he,hh]
+
+/-- An explicit, history-free arithmetic predicate for the entire
+    second-level (Y,5Y] prime window. -/
+def ArithmeticFive (n Y a : Nat) : Prop :=
+  ¬a∣n ∧ ¬OneHitFive n Y a ∧ ¬LateDoubleHit n Y a
+
+/-- The 5Y classification transfers *exact rational cost*, not merely
+    Boolean selection, to any finite list of eligible prime offsets.
+    This is a finite bridge to S(n), not a uniform lower bound. -/
+theorem five_window_weight_exact {n Y : Nat} {S : Nat → Prop}
+    (hs : Schedule n S) (hY : 2≤Y)
+    (hprim : ∀ p, PrimeDiv p → p ≤ Y → p ∣ n)
+    (xs : List Nat)
+    (hxs : ∀ a, a ∈ xs → PrimeDiv a ∧ Y<a ∧ a≤5*Y ∧ a<n) :
+    weightedOffsets S xs = weightedOffsets (ArithmeticFive n Y) xs := by
+  apply weightedOffsets_congr
+  intro a ha
+  obtain ⟨hap,haY,ha5,han⟩ := hxs a ha
+  exact five_window_arithmetic_iff hs hY hprim hap haY ha5 han
+
+/-- Explicit fourfold owner-one obstruction absent from the first
+    3Y classification. The endpoint 6930 is a genuine anchored run:
+    13|(6930-1), 53=4*13+1, and offset 1 is selected. -/
+theorem fourfold_owner_one_rejected :
+    ¬Run 6930 53 ∧
+    (¬∃ p, PrimeDiv p ∧ 11<p ∧ p∣6930-1 ∧ 53=2*p+1) := by
+  have hs := run_schedule 6930 (by decide : 0<6930)
+  have hone := one_selected hs (by decide : 1<6930)
+  constructor
+  · apply selected_owner_blocks_gap hs hone (by decide : 1<53)
+      (by decide : 53<6930) (by decide : 1<13)
+      (by decide : 13∣6930-1)
+      (by decide : 13∣53-1)
+  · intro ⟨p,hp,hpY,hpd,he⟩
+    have hp26 : p=26 := by omega
+    subst p
+    have hno : ¬ (26∣6930-1) := by decide
+    exact hno hpd
+
+/-- A prime offset exposing the fourfold owner-one case. -/
+theorem prime_53 : PrimeDiv 53 := by
+  refine ⟨by decide,?_⟩
+  intro d hd hdiv
+  have hle := Nat.le_of_dvd (by decide : 0<53) hdiv
+  have hc : d=2 ∨ d=3 ∨ d=4 ∨ d=5 ∨ d=6 ∨ d=7 ∨ d=8 ∨ d=9 ∨ d=10 ∨ d=11 ∨ d=12 ∨ d=13 ∨ d=14 ∨ d=15 ∨ d=16 ∨ d=17 ∨ d=18 ∨ d=19 ∨ d=20 ∨ d=21 ∨ d=22 ∨ d=23 ∨ d=24 ∨ d=25 ∨ d=26 ∨ d=27 ∨ d=28 ∨ d=29 ∨ d=30 ∨ d=31 ∨ d=32 ∨ d=33 ∨ d=34 ∨ d=35 ∨ d=36 ∨ d=37 ∨ d=38 ∨ d=39 ∨ d=40 ∨ d=41 ∨ d=42 ∨ d=43 ∨ d=44 ∨ d=45 ∨ d=46 ∨ d=47 ∨ d=48 ∨ d=49 ∨ d=50 ∨ d=51 ∨ d=52 ∨ d=53 := by omega
+  rcases hc with h2 | h3 | h4 | h5 | h6 | h7 | h8 | h9 | h10 | h11 | h12 | h13 | h14 | h15 | h16 | h17 | h18 | h19 | h20 | h21 | h22 | h23 | h24 | h25 | h26 | h27 | h28 | h29 | h30 | h31 | h32 | h33 | h34 | h35 | h36 | h37 | h38 | h39 | h40 | h41 | h42 | h43 | h44 | h45 | h46 | h47 | h48 | h49 | h50 | h51 | h52 | h53
+  all_goals subst d
+  all_goals first | exact rfl | omega
+
+#print axioms weightedOffsets_congr
+#print axioms five_window_weight_exact
+#print axioms fourfold_owner_one_rejected
+#print axioms prime_53
+
+
+/-- A strict full-cost list: precisely offsets 1,...,n-1 (no anchor).
+    This list never contains a=n or the uncharged offset zero. -/
+def strictOffsets (n : Nat) : List Nat :=
+  (List.range (n-1)).map Nat.succ
+
+/-- Every member of the strict list satisfies the original inequalities. -/
+theorem strictOffsets_mem {n a : Nat}
+    (ha : a ∈ strictOffsets n) : 0<a ∧ a<n := by
+  change a ∈ List.map Nat.succ (List.range (n-1)) at ha
+  obtain ⟨b,hb,he⟩ := List.mem_map.mp ha
+  have hb' := List.mem_range.mp hb
+  omega
+
+/-- The exact history-independent candidate list of prime offsets
+    in the second prime window; the list is finite but all n are allowed. -/
+noncomputable def fivePrimeOffsets (n Y : Nat) : List Nat := by
+  classical
+  exact (strictOffsets n).filter
+    (fun a => decide (PrimeDiv a ∧ Y<a ∧ a≤5*Y))
+
+theorem fivePrimeOffsets_mem {n Y a : Nat}
+    (ha : a ∈ fivePrimeOffsets n Y) :
+    PrimeDiv a ∧ Y<a ∧ a≤5*Y ∧ a<n := by
+  classical
+  unfold fivePrimeOffsets at ha
+  obtain ⟨hstrict,htrue⟩ := List.mem_filter.mp ha
+  rw [decide_eq_true_eq] at htrue
+  exact ⟨htrue.1,htrue.2.1,htrue.2.2,(strictOffsets_mem hstrict).2⟩
+
+theorem reciprocal_nonneg (a:Nat) : (0:Rat) ≤ (1:Rat)/(a:Rat) := by
+  by_cases ha : a=0
+  · subst a
+    simp [Rat.div_def]
+  · have hp : (0:Rat) < (a:Rat) := Rat.natCast_pos.mpr (by omega)
+    have hinv := Rat.inv_pos.mpr hp
+    rw [Rat.div_def]
+    simpa using Rat.le_of_lt hinv
+
+theorem weightedOffsets_filter_le (P : Nat→Prop) (keep : Nat→Bool) :
+   ∀ xs, weightedOffsets P (xs.filter keep) ≤ weightedOffsets P xs := by
+  classical
+  intro xs
+  induction xs with
+  | nil => simp [weightedOffsets]
+  | cons a xs ih =>
+    have hw : 0 ≤ (if P a then (1:Rat)/(a:Rat) else 0) := by
+      by_cases ha : P a
+      · simpa [ha] using reciprocal_nonneg a
+      · simp [ha]
+    by_cases hkeep : keep a = true
+    · have hz : weightedOffsets P (a :: xs.filter keep) ≤ weightedOffsets P (a :: xs) := by
+        change (if P a then (1:Rat)/(a:Rat) else 0) + weightedOffsets P (xs.filter keep) ≤
+          (if P a then (1:Rat)/(a:Rat) else 0) + weightedOffsets P xs
+        exact (Rat.add_le_add_left).mpr ih
+      simpa [hkeep] using hz
+    · have hk : keep a = false := by cases hv : keep a <;> simp_all
+      have hz : weightedOffsets P xs ≤ weightedOffsets P (a :: xs) := by
+        change weightedOffsets P xs ≤ (if P a then (1:Rat)/(a:Rat) else 0) + weightedOffsets P xs
+        have hm : (0:Rat) + weightedOffsets P xs ≤
+            (if P a then (1:Rat)/(a:Rat) else 0) + weightedOffsets P xs :=
+          (Rat.add_le_add_right).mpr hw
+        rw [Rat.zero_add] at hm
+        exact hm
+      have ht := Rat.le_trans ih hz
+      simpa [hk] using ht
+
+/-- The arithmetic certificate gives an EXACT, same-endpoint rational
+    lower bound for the complete strict anchored greedy sum. It needs
+    no unproved analytic theorem, but DOES NOT establish growth. -/
+theorem five_window_le_full_cost {n Y : Nat}
+    (hn : 0<n) (hY : 2≤Y)
+    (hprim : ∀ p, PrimeDiv p → p≤Y → p∣n) :
+    weightedOffsets (ArithmeticFive n Y) (fivePrimeOffsets n Y) ≤
+      weightedOffsets (Run n) (strictOffsets n) := by
+  have hwt := five_window_weight_exact (run_schedule n hn) hY hprim
+    (fivePrimeOffsets n Y)
+    (fun a ha => fivePrimeOffsets_mem ha)
+  calc
+    weightedOffsets (ArithmeticFive n Y) (fivePrimeOffsets n Y) =
+        weightedOffsets (Run n) (fivePrimeOffsets n Y) := hwt.symm
+    _ ≤ weightedOffsets (Run n) (strictOffsets n) := by
+      classical
+      unfold fivePrimeOffsets
+      exact weightedOffsets_filter_le (Run n)
+        (fun a => decide (PrimeDiv a ∧ Y<a ∧ a≤5*Y))
+        (strictOffsets n)
+
+#print axioms strictOffsets_mem
+#print axioms fivePrimeOffsets_mem
+#print axioms reciprocal_nonneg
+#print axioms weightedOffsets_filter_le
+#print axioms five_window_le_full_cost
+
 end Erdos460PrimeWindow

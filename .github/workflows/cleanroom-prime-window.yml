@@ -36,7 +36,7 @@ jobs:
           src=Path('research/CleanRoomPrimeWindow.lean').read_text()
           out=Path('/tmp/cleanroom-axioms.log').read_text()
           names=re.findall(r'(?m)^#print axioms ([A-Za-z0-9_]+)$',src)
-          assert len(names)>=20 and 'sorryAx' not in out
+          assert len(names)==40 and 'sorryAx' not in out
           for name in names:
               pat=r"'Erdos460PrimeWindow\."+re.escape(name)+r"' depends on axioms: \[([^]]*)\]"
               match=re.search(pat,out)

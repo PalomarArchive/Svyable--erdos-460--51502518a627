@@ -147,3 +147,102 @@ The Lean proof uses no sorry/admit/custom axioms; all `#print axioms`
 are in `{propext, Classical.choice, Quot.sound}`. The checker uses
 only exact integer gcd/divisibility and exact rational prefix
 arithmetic, and checks both positive and falsifying genuine histories.
+
+## 7. NEW: two-stage arithmetic closure through `5Y` (2026-12-12)
+
+**Status: Lean-certified finite theorem and exact rational transfer, not a
+pointwise divergence proof or a bounded-subsequence construction.** This
+extends the earlier 3Y theorem; the extension was checked against the
+post-first-pass PR #111/#122, the later quarter-rough residue-cut PR #142,
+and current related owner-cut drafts. Those projects do not supply this
+specific *history-free arithmetic iff for all prime offsets through 5Y*.
+No global novelty or priority claim is made.
+
+### The missing bridge closed
+
+Define a first-window arithmetic certificate, containing NO greedy-run
+predicate,
+
+    E(b): b is prime, Y<b<3Y, b<n, b∤n,
+          and there is no prime r>Y with r|(n-1), b=2r+1.
+
+Define two forms of genuine prime-divisor hits:
+
+    O(q): there is a prime p>Y with p|(n-1),
+          and q=2p+1 OR q=4p+1;
+    L(q): there are b,p with E(b), p prime, p>Y,
+          p|(n-b), and q=b+2p.
+
+Under exactly the original 3Y hypotheses (`Y>=2`, every prime `p<=Y`
+divides n), for **every prime q with `Y<q<=5Y` and `q<n`**,
+
+    Run(n,q) IFF q∤n AND NOT O(q) AND NOT L(q).
+
+This is the theorem `five_window_arithmetic_iff`; **all predicates on
+the right are determined by the single integer endpoint n**, with no
+selection predicate, arbitrary blocker assignment or preliminary
+history replay. The earlier 3Y theorem is recovered because
+`L(q)` can occur only for `q>3Y`.
+
+### Why exactly two stages suffice
+
+An actual rejected q has an earlier selected owner b and a shared
+prime factor p. Since q is prime, q∤n, and all small primes divide
+n, the shared p exceeds Y. Parity makes both q and every positive
+selected b odd. For owner 1, the even difference q−1 is below 5Y,
+so its only possible positive even multiples of p are **2p and 4p**.
+The fourfold possibility was missing from the initial 3Y rule.
+
+For selected b>=2, primorial-prefix exclusion forces b>Y. Thus
+`0<q-b<4Y`, and the only possible even multiple of p>Y is
+`q-b=2p`, forcing b<3Y. Every selected b in `(Y,3Y)` is prime:
+if composite, it has two nonunit factors both >Y, hence
+`b>=(Y+1)^2>3Y`. The existing 3Y theorem now decides its selected
+status using E(b). Conversely, every O(q) or L(q) is an *actual*
+selected earlier owner and a genuine shared divisor at this same n.
+No extra sieve/analytic assumption occurs.
+
+### Exact weighted bridge to the ORIGINAL strict full sum
+
+With `strictOffsets n = [1,...,n-1]`, `fivePrimeOffsets n Y` the
+arithmetic list of primes satisfying `Y<q<=5Y` and `q<n`, and
+`weightedOffsets P xs` the exact rational reciprocal sum selected by
+predicate P, Lean proves:
+
+    weightedOffsets (ArithmeticFive n Y) (fivePrimeOffsets n Y)
+       = weightedOffsets (Run n) (fivePrimeOffsets n Y)
+       <= weightedOffsets (Run n) (strictOffsets n).
+
+`five_window_weight_exact` proves equality (by the finite arithmetic
+iff). `five_window_le_full_cost` proves the strict full-sum lower
+bound via a kernel-checked nonnegative filter inequality. It does NOT
+prove the left side grows uniformly: this is a finite window of
+constant multiplicative width, and its guaranteed prime harmonic
+weight can shrink with Y. No tail beyond 5Y is bounded.
+
+### Genuine sharpness and independent checks
+
+- **Later owner enters beyond 3Y:** n=2520, Y=10; b=11 selected,
+  p=13 divides n−11 and n−37, rejecting prime q=37. The 3Y
+  owner-one-only rule is false for q=37, while L(37) is true.
+- **Fourfold owner-one hit:** n=6930=3*P(11), Y=11, p=13 divides
+  n−1=6929, and prime q=53=4*13+1 is rejected. No 2p+1 owner-one
+  witness exists for q=53. `fourfold_owner_one_rejected` is a Lean
+  theorem, and `prime_53` certifies primality under the pinned
+  divisor-based predicate.
+- The independent genuine-history checker verifies the arithmetic
+  iff on **1,832 actual endpoints** including all eligible prime
+  offsets through 5Y, and first-window certificate/owner correctness.
+  The new checks use explicit failure exceptions so Python `-O` does
+  not erase them. Exact Fractions check the window/full-sum bridge
+  at n=210, 2520, 6930. No probabilistic estimate is inferred.
+
+### Remaining bridge, explicitly open
+
+The 5Y closure is finite. An unconditional proof of Erdős #460 still
+requires a **uniform multiscale same-n weighted lower bound**, including
+histories without a large primorial-loaded prefix and owner reuse far
+past the first two windows; or an explicit unbounded sequence of n
+with the COMPLETE strict anchored reciprocal cost bounded. PR #95's
+sieve and related owner-cut estimates are not acquired as theorem
+status from this finite proof. Clone the plan, never its proof status.
