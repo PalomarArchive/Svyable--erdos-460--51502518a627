@@ -1,0 +1,36 @@
+name: Flip falsifier Lean audit
+on:
+  pull_request:
+    paths:
+      - 'research/flip-falsifier/**'
+      - '.github/workflows/flip-falsifier.yml'
+      - 'lean-toolchain'
+  push:
+    paths:
+      - 'research/flip-falsifier/**'
+      - '.github/workflows/flip-falsifier.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "ELAN_TOOLCHAIN=$(cat lean-toolchain)" >> "$GITHUB_ENV"
+      - name: Audit flip-falsifier deficit ledger
+        run: |
+          set -o pipefail
+          python3 research/flip-falsifier/check_flip_falsifier.py --lean | tee flip-falsifier.log
+          python3 -O research/flip-falsifier/check_flip_falsifier.py | tee -a flip-falsifier.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flip-falsifier-${{ github.sha }}
+          path: flip-falsifier.log
