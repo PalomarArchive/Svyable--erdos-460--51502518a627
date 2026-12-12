@@ -71,11 +71,11 @@ weights increasing from 0 to 1 also reverse the weighted sign.
 Overlapping nonprime factors Q={2,4} give sum through H=4 equal to 40/9,
 so the prime/coprime hypothesis matters.
 
+ZeroResidue.lean constructs a valid residue tuple excluding every offset from 2 through Y when Q contains all primes through Y. Its mass is 1/product(Q). This exceptional atom prevents transferring an averaged estimate into a uniform statement about every endpoint. It does not contradict #460: offsets beyond Y remain to be controlled.
+
 ## Remaining walls
 
-The finite second-moment assembly for the whole random sum, its explicit
-reciprocal tail estimate, the analytic translated-interval sieve transfer,
-and the limiting-law argument are not certified merely by these files.
+Variance.lean now contains the finite second-moment assembly for actual residue events and general nonnegative nonincreasing weights. Its proof status still requires the exact-commit compile and axiom audit. The explicit reciprocal tail estimate, analytic translated-interval sieve transfer, and limiting-law argument remain outside the current declarations.
 Most importantly, typical-endpoint concentration does not prove the
 pointwise weighted owner-cover obstruction needed for the original #460.
 
@@ -88,3 +88,9 @@ transfer, but that transfer is not part of this Lean package.
 
 All new code is original formalization under the repository's MIT license.
 Mathlib retains its own license. No submission to Palomar is made.
+
+## Proof structure
+
+Work backward from the second moment: split off the first centered term, identify its exact Bernoulli diagonal, and show its total covariance with the remaining interval is nonpositive. The joint event count turns that covariance into a weighted prime-kernel row. The weight is nonnegative and nonincreasing, so summation by parts reduces it to positive-gap prefix sums. The nonnegative divisor expansion makes each prefix a sum of floor counts. The exact defect records every rounding loss.
+
+The general interval theorem is finite_centered_weighted_variance_le. For any nonnegative nonincreasing w, it bounds the mean square of sum over K<a<=K+L of w(a)(J_a-D_a) by sum over that interval of w(a)^2 D_a(1-D_a). No covariance estimate, sieve theorem, limiting-law premise, or independence between the J_a is assumed.

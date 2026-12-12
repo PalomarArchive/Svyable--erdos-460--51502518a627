@@ -106,7 +106,7 @@ theorem correlation_delta_product (T : Finset ℕ) (h : ℕ)
   · have hd' : ¬correlationModulus T ∣ h :=
       fun hdiv => hd ((correlation_prime_prod_dvd_iff T h hp).1 hdiv)
     rw [if_neg hd']
-    push_neg at hd
+    push Not at hd
     obtain ⟨p, hpT, hpd⟩ := hd
     exact Finset.prod_eq_zero hpT (by simp [hpd])
 
@@ -123,7 +123,7 @@ theorem primeCorrelation_expansion (Q : Finset ℕ)
       intro p hpQ
       by_cases hpd : p ∣ h
       · simp only [if_pos hpd]
-        exact (by simpa [add_comm] using correlationBase_add_delta (hp p hpQ)).symm
+        simpa only [add_comm] using (correlationBase_add_delta (hp p hpQ)).symm
       · simp [hpd, correlationBase]
     _ = _ := by
       rw [Finset.prod_add]

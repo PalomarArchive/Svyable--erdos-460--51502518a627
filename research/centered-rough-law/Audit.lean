@@ -11,3 +11,7 @@ import CenteredRough
 #print axioms Erdos460.CenteredRough.roughEvent_probability
 #print axioms Erdos460.CenteredRough.roughEvent_joint_probability
 #print axioms Erdos460.CenteredRough.roughDensity_antitone
+#print axioms Erdos460.CenteredRough.roughEvent_weighted_offDiagonal_nonpos
+#print axioms Erdos460.CenteredRough.finite_centered_weighted_variance_le
+#print axioms Erdos460.CenteredRough.exists_residue_missing_prefix
+#print axioms Erdos460.CenteredRough.zeroResidue_atom_probability

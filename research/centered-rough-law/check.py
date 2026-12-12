@@ -91,11 +91,42 @@ def falsifiers():
             1 * (correlation([2], 2) - 1) == 1, "increasing weight falsifier")
     require(-1 * (correlation([2], 1) - 1) == 1, "negative weight falsifier")
 
+def general_weight_replay():
+    from itertools import product
+    count = 0
+    families = ((), (2,), (3,), (2, 5), (3, 7), (2, 3, 5))
+    weights = (lambda a: F(0), lambda a: F(1), lambda a: F(1, max(a, 1)),
+               lambda a: F(1, 2 ** a), lambda a: F(int(a <= 3)))
+    y = 8
+    for ps in families:
+        residues = tuple(product(*(range(p) for p in ps)))
+        rho = [prod((1 - F(1, p) for p in ps if p <= a), start=F(1))
+               for a in range(y + 1)]
+        bits = [[int(all(r != a % p for p, r in zip(ps, x) if p <= a))
+                 for a in range(y + 1)] for x in residues]
+        for weight in weights:
+            for k in range(y + 1):
+                for length in range(y - k + 1):
+                    offsets = range(k + 1, k + length + 1)
+                    values = [sum((weight(a) * (row[a] - rho[a]) for a in offsets),
+                                  start=F(0)) for row in bits]
+                    moment = sum((v * v for v in values), start=F(0)) / len(residues)
+                    diagonal = sum((weight(a) ** 2 * rho[a] * (1 - rho[a])
+                                    for a in offsets), start=F(0))
+                    require(moment <= diagonal, ("general weights", ps, k, length))
+                    count += 1
+    for y in (2, 3, 5, 7, 11, 13):
+        ps = primes(y)
+        require(all(not all(0 != a % p for p in ps if p <= a)
+                    for a in range(2, y + 1)), ("zero residue", y))
+    return count
+
 if __name__ == "__main__":
     count = prefix_replay()
     tails, pairs, outcomes = residue_replay()
     falsifiers()
+    general = general_weight_replay()
     print(f"PASS: {count} exact prefix checks; {tails} complete-period tails; "
           f"{pairs} exact joint counts; {outcomes} residue assignments; "
           "parity, empty-boundary, sparse-weight, overlapping-modulus, "
-          "increasing-weight and negative-weight falsifiers.")
+          f"increasing-weight and negative-weight falsifiers; {general} general-weight interval tests.")

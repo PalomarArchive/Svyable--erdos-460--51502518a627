@@ -1,10 +1,10 @@
 # Centered self-rough truncation: a candidate answer to Li Question 4.19
 
-2026-12-12. AI-assisted written proof candidate; independent review, comprehensive priority search and Lean certification pending. No claim on the full untruncated problem or on the pointwise Erdős conjectures. Source: Eric Li, https://arxiv.org/html/2606.17955v1, §4, especially Lemmas 4.4–4.6 and Question 4.19. Li's exact finite divisor expansion is prior art. The proposed contribution is the one-sided weighted tail estimate, its use to identify a limiting law, and a log-scale block transfer for the full subpower cutoff range.
+2026-12-12. AI-assisted written proof candidate; independent review, comprehensive priority search and Lean certification pending. No claim on the full untruncated problem or on the pointwise Erdős conjectures. Source: Eric Li, https://arxiv.org/html/2606.17955v1, §4, especially Lemmas 4.4–4.6 and Question 4.19. Li's exact finite divisor expansion is prior art. The one-sided weighted tail estimate, limiting-law argument, and log-scale block transfer also occur in this repository's earlier FullVarianceLogShells.md, ShortIntervalsAndProperTail.md, and RoughCenteredFluctuations.md. They are not claimed here as new mathematics. The current contribution is formal certification of their finite arithmetic mechanism.
 
 ## Apex
 
-Let V(a)=prod_{p<=a}(1-1/p), I_a(n)=1 if no prime p<=a divides n-a, and mu_Y=sum_{a<=Y} V(a)/a. Let Y=Y(N) tend to infinity with log Y/log N tending to zero. On uniform integers N<n<=2N, the centered sum sum_{a<=Y} I_a(n)/a-mu_Y converges in distribution (indeed W_1) to the explicit random series
+Let V(a)=prod_{p<=a}(1-1/p), I_a(n)=1 if no prime p<=a divides n-a, and mu_Y=sum_{a<=Y} V(a)/a. Let Y=Y(N) tend to infinity with log Y/log N tending to zero. On uniform integers N<n<=2N, the centered sum sum_{a<=Y} I_a(n)/a-mu_Y converges in distribution (indeed W_2) to the explicit random series
 ```
 Z = L2-limit_{K->infty} sum_{a<=K} (J_a - V(a))/a,
 J_a = product_{p<=a} 1[U_p != a mod p],
@@ -34,19 +34,19 @@ Nondegeneracy: conditional on U_2, each a>=2 has conditional expectation 0 or 2V
 
 ## 2. Integer transfer (all subpower cutoffs)
 
-Use Li's unconditional long-interval sieve estimates (Lemmas 4.4–4.5). For any block B=(L,U] intersected with positive integers, U<=Y<N, write S_B=sum_{a in B}(I_a(n)-V(a))/a. With beta_U=log U/log N, each single/pair mean differs from its CRT model by O(exp(-c/beta_U) times its model probability)+O(N^(-1/2+o(1))), uniformly in offsets and local residue classes. For U>=2, a=1 is deterministic. Inadmissible pairs have exactly zero joint probability.
+Use Li's unconditional long-interval sieve estimates (Lemmas 4.4–4.5). For any block B=(L,U] intersected with positive integers, U<=Y<N, write S_B=sum_{a in B}(I_a(n)-V(a))/a. With beta_U=log U/log N, each single/pair mean differs from its CRT model by O(exp(-c/beta_U) times its model probability)+O(N^(-1/2) log N), uniformly in offsets and local residue classes. For U>=2, a=1 is deterministic. Inadmissible pairs have exactly zero joint probability.
 
-Expand the square of S_B. If U<=L^2 and L>=2, Mertens' bound V(a)<<1/log(2a) gives m_B=sum_{a in B}V(a)/a<<1. The sum of weighted off-diagonal model joint probabilities is <= m_B^2/2 by the signed row argument above. Diagonals and centering errors are bounded by O(1+m_B^2). Summing the additive errors costs at most O(N^(-1/2+o(1))(1+log Y)^2). Thus, uniformly for such blocks,
+Expand the square of S_B. If U<=L^2 and L>=2, Mertens' bound V(a)<<1/log(2a) gives m_B=sum_{a in B}V(a)/a<<1. The sum of weighted off-diagonal model joint probabilities is <= m_B^2/2 by the signed row argument above. Diagonals and centering errors are bounded by O(1+m_B^2). Summing the additive errors costs at most O(N^(-1/2) log N (1+log Y)^2). Thus, uniformly for such blocks,
 ```
 E_N |S_B|^2 <= 1/L + O(exp(-c log N/log U))
-                      + O(N^(-1/2+o(1))(1+log Y)^2).
+                      + O(N^(-1/2) log N (1+log Y)^2).
 ```
 Integer endpoints can be real; replacing L by floor L changes only absolute constants in 1/L. For K>=2, partition (K,Y] using descending endpoints U_j=exp((log Y)/2^j), stopping at K (last lower endpoint K). Each block satisfies U<=L^2; O(1+log log N) blocks. Apply Minkowski in L2, not a bound on all pairs across blocks. The model square-root costs sum to O(K^(-1/2)): after the last block, lower endpoints grow by squaring, starting at a value >=K. Sieve relative square-root errors sum to O(exp(-c' log N/log Y)), since the exponents grow geometrically. Additive square-root errors times the block count are o(1). Therefore
 ```
 || sum_{K<a<=Y}(I_a(n)-V(a))/a ||_{L2(N<n<=2N)}
  <= C/sqrt(K) + O(exp(-c' log N/log Y)) + o(1).
 ```
-All error constants are independent of the block; this uses the uniformity proved in Li's sieve lemma. For fixed K, the integer prefix is periodic modulo P(K), hence its law converges to that of Z_K. Compare the full sum and the fixed prefix with bounded Lipschitz tests, or with W_1 (the fixed-prefix law has bounded finite support). Let N tend to infinity and then K tend to infinity. The bound proves the apex. In fact the empirical second moment tends to E Z^2 by the same L2 comparison.
+All error constants are independent of the block; this uses the uniformity proved in Li's sieve lemma. For fixed K, the integer prefix is periodic modulo P(K), hence its law converges to that of Z_K in total variation. Its support is bounded and finite, so this also gives W_2 convergence. Compare the full sum and the fixed prefix in W_2 using the displayed L2 coupling bound. Let N tend to infinity and then K tend to infinity. The bound proves the apex. In fact the empirical second moment tends to E Z^2 by the same L2 comparison.
 
 ## 3. First formal statements / falsifiers
 
@@ -85,4 +85,8 @@ for Y in [2,3,5,7,11,13]:
 
 ## 4. Scope and gates
 
-This is a written unconditional candidate using a published unconditional sieve theorem, not a Lean theorem. Formalize CRT, weighted sums, L2 completion, the uniform one/two-residue sieve estimate and the block transfer. Verify exact-head CI and axioms before any submission. Audit Li's paper and later arXiv/Hexagon/Palomar work for an identical limiting-law claim; if found, reclassify as donor. The existing proper-only law note is separate. No merge, external PR or registry submission is authorized by this note.
+This is a written unconditional candidate using a published unconditional sieve theorem, not a Lean theorem. Formalize CRT, weighted sums, L2 completion, the uniform one/two-residue sieve estimate and the block transfer. Verify exact-head CI and axioms before any submission. Audit Li's paper and later arXiv/Hexagon/Palomar work for an identical limiting-law claim; if found, reclassify as donor. The existing proper-only law note is separate. The finite declarations now live in `research/centered-rough-law/`; their verification status is determined by the named-declaration axiom audit and CI at the exact commit, not by this written argument. No registry submission has been made.
+
+## Audit details for the sieve remainder
+
+For the one/two-residue counting error, use `2^omega(q) <= tau(q)` and `sum_{q<=sqrt(N)} tau(q) <= sqrt(N)(1+log sqrt(N))`. After normalization by N this gives the explicit `O(N^(-1/2) log N)` used above. The constants and translated-interval uniformity must remain those of the underlying unconditional sieve theorem; the finite Lean package does not supply that analytic theorem.

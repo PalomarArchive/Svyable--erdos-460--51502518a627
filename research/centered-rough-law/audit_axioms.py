@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 import sys
 
-EXPECTED = ["primeCorrelation_expansion","correlationCoefficient_mass","primeCorrelation_prefix_defect","primeCorrelation_prefix_le","primeCorrelation_prefix_eq_of_primes_dvd","primeCorrelation_prefix_range_le","weighted_prime_row_nonpos","prime_offDiagonal_nonpos","roughEvent_probability","roughEvent_joint_probability","roughDensity_antitone"]
+EXPECTED = ["primeCorrelation_expansion","correlationCoefficient_mass","primeCorrelation_prefix_defect","primeCorrelation_prefix_le","primeCorrelation_prefix_eq_of_primes_dvd","primeCorrelation_prefix_range_le","weighted_prime_row_nonpos","prime_offDiagonal_nonpos","roughEvent_probability","roughEvent_joint_probability","roughDensity_antitone","roughEvent_weighted_offDiagonal_nonpos","finite_centered_weighted_variance_le","exists_residue_missing_prefix","zeroResidue_atom_probability"]
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 text = Path(sys.argv[1]).read_text()
 if "sorryAx" in text or "error:" in text:
