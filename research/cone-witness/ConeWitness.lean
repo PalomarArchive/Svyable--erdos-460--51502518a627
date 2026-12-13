@@ -26,7 +26,7 @@ theorem sum_le (f g : Nat → Int) (n : Nat)
     (h : ∀ i, i < n → f i ≤ g i) :
     sumI f n ≤ sumI g n := by
   induction n with
-  | zero => rfl
+  | zero => change (0 : Int) ≤ 0; omega
   | succ n ih =>
     have h₁ := ih (fun i hi => h i (by omega))
     have h₂ := h n (by omega)
@@ -37,7 +37,7 @@ theorem sum_nonneg (f : Nat → Int) (n : Nat)
     (h : ∀ i, i < n → 0 ≤ f i) :
     0 ≤ sumI f n := by
   induction n with
-  | zero => decide
+  | zero => change (0 : Int) ≤ 0; omega
   | succ n ih =>
     have h₁ := ih (fun i hi => h i (by omega))
     have h₂ := h n (by omega)
@@ -208,7 +208,7 @@ theorem moments_identity (C : Nat → Int) (k : Int) (P : Nat) :
   | succ P ih =>
     simp only [sumI]
     have hp : ((P+1 : Nat) : Int) = (P : Int)+1 := by omega
-    rw [hp]
+    rw [hp, ih]
     unfold rootDefect
     grind
 
