@@ -1,0 +1,64 @@
+'Erdos460.Acquisition.divergence_of_fixed_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.divergence_of_log_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.priced_window_credit_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.priced_windows_credit_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.divergence_of_priced_windows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.priced_row_prefix_blocker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.priced_rejected_product_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.priced_selected_count_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.prefix_selected_count_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.short_window_fresh_iff_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.short_window_rejected_blocker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.prefix_rejected_product_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.prefix_rejected_count_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.prefix_capacity_forces_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.window_global_gcd_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.window_capacity_forces_timely' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.window_blocker_exists' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.window_distinct_prime_coprime' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.window_blocker_map' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.window_owner_gcd_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+PASS: independent leanchecker replay
+PASS: 20 declarations, standard axioms only
+anchors 44
+actual_rejected_rows 17070
+actual_selected_rows 35094
+all_candidate_rows_nonrough 12376
+all_eligible_windows 29888
+candidate_windows 26406
+certified_min_selected_rows 29914
+count_bound_exact 22048
+count_bound_positive 20172
+delayed_rows 5804
+delayed_windows 5388
+owner_fibres 5794
+prefix_deficits 24516
+strictly_stronger_than_raw_height 24464
+first all-nonrough forcing fixture (30, 5, 14, [17, 19], [], 1, 36, [17, 19])
+anchors 44
+actual_rejected_rows 17070
+actual_selected_rows 35094
+all_candidate_rows_nonrough 12376
+all_eligible_windows 29888
+candidate_windows 26406
+certified_min_selected_rows 29914
+count_bound_exact 22048
+count_bound_positive 20172
+delayed_rows 5804
+delayed_windows 5388
+owner_fibres 5794
+prefix_deficits 24516
+strictly_stronger_than_raw_height 24464
+first all-nonrough forcing fixture (30, 5, 14, [17, 19], [], 1, 36, [17, 19])
+anchor_blocked 16594
+assemblies 1494
+positive_credit 28126
+rows 79198
+variable_gain 7513
+windows 45330
+anchor_blocked 16594
+assemblies 1494
+positive_credit 28126
+rows 79198
+variable_gain 7513
+windows 45330
