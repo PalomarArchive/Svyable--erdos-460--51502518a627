@@ -8,7 +8,7 @@ mkdir -p "$out/research"
 export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
 lean --version | tee "$out/version"
 grep -Fq 'version 4.36.0,' "$out/version"
-modules=(AcquisitionFixedPoint DyadicToll PackedChallenge PrimePressure PressureWitness UnboundedRejectedLoss)
+modules=(AcquisitionFixedPoint DyadicToll PackedChallenge PrimePressure PressureWitness UnboundedRejectedLoss GenuineGap GreedyExchange UnboundedCompatibleLoss)
 for m in "${modules[@]}"; do
   src="research/$m.lean"
   if grep -nE '\b(sorry|admit|axiom|sorryAx|native_decide|unsafe|implemented_by|extern)\b' "$src"; then
@@ -22,7 +22,7 @@ log = pathlib.Path(sys.argv[1]).read_text()
 rows = re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log)
 expected = [name for m in sys.argv[2:] for name in re.findall(
     r'^#print axioms (\S+)', pathlib.Path(f'research/{m}.lean').read_text(), re.M)]
-if sorted(expected) != sorted(n.split('.')[-1] for n,_ in rows):
+if sorted(n.split('.')[-1] for n in expected) != sorted(n.split('.')[-1] for n,_ in rows):
     raise SystemExit("incomplete axiom audit")
 for name, ax in rows:
     if set(map(str.strip,ax.split(','))) - {'propext','choice','Classical.choice','Quot.sound'}:
@@ -30,6 +30,10 @@ for name, ax in rows:
 for theorem in ('excluded', 'exclusive', 'persistent', 'unbounded_rejected_loss'):
     if 'Erdos460.Packed.Rejected.' + theorem not in dict(rows):
         raise SystemExit(f'missing theorem {theorem}')
+for theorem in ('genuine_exchange', 'unbounded_greedy_gap', 'no_uniform_cap', 'near_optimal_obstruction'):
+    if 'Erdos460.Packed.Exchange.' + theorem not in dict(rows):
+        raise SystemExit(f'missing theorem {theorem}')
 print(len(rows), 'declarations audited')
 PY
 python3 -O research/replay_rejected_loss.py
+python3 -O research/replay_greedy_exchange.py

@@ -1,7 +1,7 @@
 name: Rejected loss in the anchored packing bound
 on:
   push:
-    branches: [main, 'research/460-unbounded-incompatible-loss']
+    branches: [main, 'research/460-unbounded-incompatible-loss', 'research/460-genuine-greedy-gap']
     paths:
       - 'research/AcquisitionFixedPoint.lean'
       - 'research/DyadicToll.lean'
@@ -9,6 +9,10 @@ on:
       - 'research/PrimePressure.lean'
       - 'research/PressureWitness.lean'
       - 'research/UnboundedRejectedLoss.lean'
+      - 'research/GenuineGap.lean'
+      - 'research/GreedyExchange.lean'
+      - 'research/UnboundedCompatibleLoss.lean'
+      - 'research/replay_greedy_exchange.py'
       - 'research/check-rejected-loss.sh'
       - 'research/replay_rejected_loss.py'
       - '.github/workflows/rejected-loss.yml'
@@ -22,6 +26,10 @@ on:
       - 'research/PrimePressure.lean'
       - 'research/PressureWitness.lean'
       - 'research/UnboundedRejectedLoss.lean'
+      - 'research/GenuineGap.lean'
+      - 'research/GreedyExchange.lean'
+      - 'research/UnboundedCompatibleLoss.lean'
+      - 'research/replay_greedy_exchange.py'
       - 'research/check-rejected-loss.sh'
       - 'research/replay_rejected_loss.py'
       - '.github/workflows/rejected-loss.yml'
@@ -49,5 +57,5 @@ jobs:
           test: false
       - name: Check proofs, axiom lists and CRT examples
         run: |
-          lake exe cache get $(awk '/^import Mathlib\./{print $2}' research/UnboundedRejectedLoss.lean)
+          lake exe cache get $(awk '/^import Mathlib\./{print $2}' research/UnboundedRejectedLoss.lean research/GenuineGap.lean)
           lake env bash research/check-rejected-loss.sh
