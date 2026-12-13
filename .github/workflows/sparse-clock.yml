@@ -1,0 +1,26 @@
+name: Sparse greedy reconstruction
+on:
+  pull_request:
+    paths:
+      - 'research/sparse-clock/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/sparse-clock.yml'
+      - 'lean-toolchain'
+  push:
+    branches: ['research/460-sparse-clock-reconstruction']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+          test: false
+      - run: bash research/sparse-clock/check.sh
