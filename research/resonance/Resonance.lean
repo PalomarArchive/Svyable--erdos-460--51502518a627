@@ -159,7 +159,7 @@ theorem coprime_fixture :
     lcmMass xs ys = 1 ∧
       sumR (fun i => kernel xs (i+1) * kernel ys (i+1)) 5 = 0 ∧
       sumR (fun i => kernel xs (i+1) * kernel ys (i+1)) 6 = 6 := by
-  simp [mass, lcmMass, lcmMassRow, sumR, kernel] <;> decide +kernel
+  simp [lcmMass, lcmMassRow, sumR, kernel] <;> decide +kernel
 
 #print axioms kernel_productTerms
 #print axioms valid_productTerms
