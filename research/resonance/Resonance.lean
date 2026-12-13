@@ -35,7 +35,7 @@ def lcmMass : List Term → List Term → Rat
 theorem kernel_append (xs ys : List Term) (d : Nat) :
     kernel (xs ++ ys) d = kernel xs d + kernel ys d := by
   induction xs with
-  | nil => simp [kernel]
+  | nil => simp [kernel] <;> grind
   | cons t ts ih =>
     simp only [List.cons_append, kernel, ih]
     grind
@@ -93,7 +93,7 @@ theorem valid_productTerms (xs ys : List Term) (hx : Valid xs) (hy : Valid ys) :
 theorem mass_append (xs ys : List Term) :
     mass (xs ++ ys) = mass xs + mass ys := by
   induction xs with
-  | nil => simp [mass]
+  | nil => simp [mass] <;> grind
   | cons t ts ih =>
     simp only [List.cons_append, mass, ih]
     grind
@@ -150,7 +150,7 @@ theorem overlap_mod_two_falsifier :
     let xs : List Term := [⟨2, 2⟩]
     mass xs = 1 ∧ lcmMass xs xs = 2 ∧
       2 < sumR (fun i => kernel xs (i+1) * kernel xs (i+1)) 2 := by
-  decide
+  simp [mass, lcmMass, lcmMassRow, sumR, kernel] <;> decide +kernel
 
 /-- Coprime regression and incomplete period: 2 and 3 coincide first at 6. -/
 theorem coprime_fixture :
@@ -159,7 +159,7 @@ theorem coprime_fixture :
     lcmMass xs ys = 1 ∧
       sumR (fun i => kernel xs (i+1) * kernel ys (i+1)) 5 = 0 ∧
       sumR (fun i => kernel xs (i+1) * kernel ys (i+1)) 6 = 6 := by
-  decide
+  simp [mass, lcmMass, lcmMassRow, sumR, kernel] <;> decide +kernel
 
 #print axioms kernel_productTerms
 #print axioms valid_productTerms
