@@ -70,7 +70,24 @@ def planted(b, D):
     print("prefix b, D, number inserted", b, D, len(F))
 
 
+def check_products(D):
+    n = 1 + (D+1)*prod(primes(D))
+    h = (n.bit_length()-1)//3
+    check(8**h <= n < 8**(h+1) and h <= D)
+    G = scan(n, min(n-1, D**2))
+    E = G - {1}
+    image = {k*(d-1) for d in E for k in range(1, D+1)}
+    check(len(image) == D*len(E))
+    check(all(1 <= z <= D**3 for z in image))
+    check(weight(image) == weight(range(1, D+1))*weight({d-1 for d in E}))
+    for a in range(3):
+        check(weight({d for d in G if d <= h**a}) <= a+2)
+    print("product check D, selected, products", D, len(G), len(image))
+
+
 if __name__ == "__main__":
+    for D in (4, 8, 16, 32):
+        check_products(D)
     full_example()
     for args in [(1, 32), (2, 64), (3, 120), (4, 240), (5, 1200)]:
         planted(*args)
