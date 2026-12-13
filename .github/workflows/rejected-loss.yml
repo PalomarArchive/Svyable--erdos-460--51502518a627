@@ -1,0 +1,53 @@
+name: Rejected loss in the anchored packing bound
+on:
+  push:
+    branches: [main, 'research/460-unbounded-incompatible-loss']
+    paths:
+      - 'research/AcquisitionFixedPoint.lean'
+      - 'research/DyadicToll.lean'
+      - 'research/PackedChallenge.lean'
+      - 'research/PrimePressure.lean'
+      - 'research/PressureWitness.lean'
+      - 'research/UnboundedRejectedLoss.lean'
+      - 'research/check-rejected-loss.sh'
+      - 'research/replay_rejected_loss.py'
+      - '.github/workflows/rejected-loss.yml'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+  pull_request:
+    paths:
+      - 'research/AcquisitionFixedPoint.lean'
+      - 'research/DyadicToll.lean'
+      - 'research/PackedChallenge.lean'
+      - 'research/PrimePressure.lean'
+      - 'research/PressureWitness.lean'
+      - 'research/UnboundedRejectedLoss.lean'
+      - 'research/check-rejected-loss.sh'
+      - 'research/replay_rejected_loss.py'
+      - '.github/workflows/rejected-loss.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PROOF_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PROOF_HEAD }}
+          persist-credentials: false
+      - name: Verify source revision
+        run: |
+          git rev-parse HEAD
+          test "$(git rev-parse HEAD)" = "$PROOF_HEAD"
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+          test: false
+      - name: Check proofs, axiom lists and CRT examples
+        run: |
+          lake exe cache get $(awk '/^import Mathlib\./{print $2}' research/UnboundedRejectedLoss.lean)
+          lake env bash research/check-rejected-loss.sh
