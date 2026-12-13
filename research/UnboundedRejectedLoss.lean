@@ -107,7 +107,7 @@ private theorem select (s : Finset ℕ) (a : ℕ) (ha : 0 < a)
         have he : (1:ℝ) / (2 * (p:ℝ)) = (1 / p) / 2 := by ring
         linarith
 
-private theorem supply (a : ℕ) (C : ℝ) :
+theorem supply (a : ℕ) (C : ℝ) :
     ∃ s : Finset ℕ, (∀ i ∈ s, Nat.Prime i ∧ a ≤ i) ∧ C < ∑ i ∈ s, (1:ℝ)/i := by
   classical
   by_contra hn
