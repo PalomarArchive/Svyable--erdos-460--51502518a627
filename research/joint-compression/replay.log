@@ -1,0 +1,8 @@
+798 direct-gcd controls passed
+Y=13 tested=19 joint_min_n=30030 L=53 F=15 joint=0.403315526 lower=0.317623873 deep=0.085691653 labels=0,0 log2_moduli=1,1 fringe=0.119978184 low_only_n=30030 deep_only_n=30035 joint_at_deep_min=1.465563586
+Y=17 tested=19 joint_min_n=1531530 L=69 F=21 joint=0.485370656 lower=0.325936236 deep=0.159434420 labels=0,4 log2_moduli=1,30 fringe=0.251257105 low_only_n=510510 deep_only_n=510517 joint_at_deep_min=1.292563170
+Y=19 tested=19 joint_min_n=9699690 L=77 F=24 joint=0.505353431 lower=0.301087795 deep=0.204265637 labels=0,15 log2_moduli=1,126 fringe=0.241636925 low_only_n=9699690 deep_only_n=9699687 joint_at_deep_min=1.642773700
+Y=23 tested=19 joint_min_n=223092870 L=123 F=28 joint=0.593135897 lower=0.350840580 deep=0.242295317 labels=0,91 log2_moduli=1,854 fringe=0.277662160 low_only_n=223092870 deep_only_n=223092878 joint_at_deep_min=1.530452380
+first simultaneous CRT compression n=6469693228 L=284 F=33 joint=1.687048556 Qlo_bits=37 Qhi_bits=5190
+Y=29 tested=7 joint_min_n=6469693230 L=284 F=33 joint=0.736114285 lower=0.456794802 deep=0.279319483 labels=4,454 log2_moduli=23,5200 fringe=0.229563944 low_only_n=6469693230 deep_only_n=12939386460 joint_at_deep_min=0.738818796
+simultaneously compressed signatures among tested candidates=4

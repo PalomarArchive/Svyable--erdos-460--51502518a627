@@ -1,0 +1,16 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+'Erdos460.JointCompression.rejection_label' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.JointCompression.label_bound' depends on axioms: [propext, Quot.sound]
+'Erdos460.JointCompression.inactive_of_positive_owner' depends on axioms: [propext, Quot.sound]
+'Erdos460.JointCompression.two_reservoirs' depends on axioms: [propext, Quot.sound]
+'Erdos460.JointCompression.owner_cofactor_cell' depends on axioms: [propext, Quot.sound]
+'Erdos460.JointCompression.owner_fibre_height' depends on axioms: [propext, Quot.sound]
+'Erdos460.JointCompression.modulus_dvd_owner_product' depends on axioms: [propext, Quot.sound]
+'Erdos460.JointCompression.mass_partition' depends on axioms: [propext, Quot.sound]
+'Erdos460.JointCompression.retained_mass' depends on axioms: [propext, Quot.sound]
+'Erdos460.JointCompression.synchronized_signature_unique' depends on axioms: [propext, Quot.sound]
+'Erdos460.JointCompression.deep_forced' depends on axioms: [propext, Quot.sound]
+'Erdos460.JointCompression.late_owner_in_fringe' depends on axioms: [propext, Quot.sound]
+'Erdos460.JointCompression.joint_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+13 named standard-axiom audits
+replaying JointCompression
