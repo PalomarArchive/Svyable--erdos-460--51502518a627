@@ -1,0 +1,65 @@
+name: Signed wheel tail audit
+on:
+  pull_request:
+    paths:
+      - 'research/shift-tail/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/shift-tail.yml'
+  push:
+    paths:
+      - 'research/shift-tail/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/shift-tail.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Replay exact Lean source and check axioms
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          cp research/AcquisitionFixedPoint.lean research/shift-tail/ShiftTail.lean research/shift-tail/ShiftTailWeight.lean "$tmp/"
+          lean_bin="$(lean --print-prefix)/bin/lean"
+          lake env bash -c '
+            set -euo pipefail
+            cd "$1"
+            export LEAN_PATH="$PWD:${LEAN_PATH:-}"
+            "$2" -DwarningAsError=true -o AcquisitionFixedPoint.olean AcquisitionFixedPoint.lean > parent.log
+            "$2" -DwarningAsError=true -o ShiftTail.olean ShiftTail.lean | tee core.log
+            "$2" -DwarningAsError=true ShiftTailWeight.lean | tee weight.log
+          ' _ "$tmp" "$lean_bin"
+          cp "$tmp/core.log" "$tmp/weight.log" .
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          prefix = 'Erdos460.Acquisition.ShiftTail.'
+          for source, log, count in [('ShiftTail.lean','core.log',15),('ShiftTailWeight.lean','weight.log',12)]:
+              s = Path('research/shift-tail', source).read_text()
+              names = [prefix+n for n in re.findall(r'^#print axioms (\w+)$',s,re.M)]
+              assert len(names)==len(set(names))==count
+              assert not re.search(r'\b(sorry|admit|axiom|unsafe|native_decide)\b',s)
+              t = Path(log).read_text()
+              rows = re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",t,re.S)
+              assert len(rows)==count and {name for name,_ in rows}==set(names), t
+              for name, axioms in rows:
+                  assert {a.strip() for a in axioms.split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}, (name,axioms)
+          PY
+          python3 research/shift-tail/replay.py
+          python3 -O research/shift-tail/replay.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shift-tail-audit
+          path: |
+            core.log
+            weight.log
+          if-no-files-found: ignore
