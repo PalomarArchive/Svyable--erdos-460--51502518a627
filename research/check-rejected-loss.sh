@@ -8,7 +8,7 @@ mkdir -p "$out/research"
 export LEAN_PATH="$out${LEAN_PATH:+:$LEAN_PATH}"
 lean --version | tee "$out/version"
 grep -Fq 'version 4.36.0,' "$out/version"
-modules=(AcquisitionFixedPoint DyadicToll PackedChallenge PrimePressure PressureWitness UnboundedRejectedLoss GenuineGap GreedyExchange UnboundedCompatibleLoss PolylogExchange)
+modules=(AcquisitionFixedPoint DyadicToll PackedChallenge PrimePressure PressureWitness UnboundedRejectedLoss GenuineGap GreedyExchange UnboundedCompatibleLoss PolylogExchange PrimeTail)
 for m in "${modules[@]}"; do
   src="research/$m.lean"
   if grep -nE '\b(sorry|admit|axiom|sorryAx|native_decide|unsafe|implemented_by|extern)\b' "$src"; then
@@ -31,10 +31,13 @@ for theorem in ('excluded', 'exclusive', 'persistent', 'unbounded_rejected_loss'
     if 'Erdos460.Packed.Rejected.' + theorem not in dict(rows):
         raise SystemExit(f'missing theorem {theorem}')
 for theorem in ('genuine_exchange', 'unbounded_greedy_gap', 'no_uniform_cap', 'near_optimal_obstruction',
-                'Window.product_bound', 'Window.prefix_bound', 'Window.polylog', 'slow_exchange', 'prefix_separation'):
+                'Window.product_bound', 'Window.prefix_bound', 'Window.polylog', 'slow_exchange', 'prefix_separation',
+                'composite_labels', 'missing_owner', 'missing_count', 'prime_sandwich',
+                'small_prime_count', 'subroot_transfer', 'truncate_at_subroot', 'two_sided_exchange'):
     if 'Erdos460.Packed.Exchange.' + theorem not in dict(rows):
         raise SystemExit(f'missing theorem {theorem}')
 print(len(rows), 'declarations audited')
 PY
 python3 -O research/replay_rejected_loss.py
 python3 -O research/replay_greedy_exchange.py
+python3 -O research/replay_prime_tail.py
