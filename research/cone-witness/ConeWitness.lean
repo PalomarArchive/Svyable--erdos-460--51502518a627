@@ -299,4 +299,121 @@ theorem wheel30_eight_zero_free : ∀ z, window wheel30 8 z ≠ 0 := by
 #print axioms wheel30_moments
 #print axioms wheel30_eight_zero_free
 
+
+/-- One-sided drift: an adjacent rise is at most one. Large drops are allowed. -/
+def RiseBound (C : Nat → Int) : Prop := ∀ i, C (i+1) ≤ C i+1
+
+theorem rise_forward_bound (C : Nat → Int) (hs : RiseBound C) (a t : Nat) :
+    C (a+t) ≤ C a+(t : Int) := by
+  induction t with
+  | zero => simp
+  | succ t ih =>
+    have h := hs (a+t)
+    rw [show a+(t+1) = (a+t)+1 by omega]
+    omega
+
+/-- The asymmetric zero cone pays half the leading cubic cost. -/
+theorem cycle_zero_cone_one_sided (C : Nat → Int) (P k z : Nat)
+    (hP : k+1 ≤ P) (hper : ∀ i, C (i+P) = C i)
+    (hs : RiseBound C) (hz : C z = 0) :
+    (k : Int)*((k : Int)+1)*((k : Int)+2) ≤
+      3 * sumI (fun i => rootDefect (k : Int) (C i)) P := by
+  let f := fun i : Nat => rootDefect (k : Int) (C (z+i))
+  have hl : sumI (fun i => ((k : Int)-(i : Int))*((k : Int)-(i : Int)+1)) (k+1) ≤
+      sumI f (k+1) := by
+    apply sum_le
+    intro i hi
+    have h := rise_forward_bound C hs z i
+    rw [hz] at h
+    have hx : C (z+i) ≤ (i : Int) := by omega
+    have hh := root_cone_lower (k : Int) (C (z+i)) (i : Int) hx (by omega)
+    change ((k : Int)-(i : Int))*((k : Int)-(i : Int)+1) ≤
+      rootDefect (k : Int) (C (z+i))
+    unfold rootDefect at hh ⊢
+    grind
+  have hp := sum_prefix_le f (k+1) P hP
+    (fun i => root_nonneg (k : Int) (C (z+i)))
+  have hrot := sum_rotate (fun i => rootDefect (k : Int) (C i)) P z
+    (fun i => by rw [hper i])
+  change sumI f P = _ at hrot
+  rw [hrot] at hp
+  have hR := reverse_ramp_sum (k : Int) (k+1)
+  have hk : ((k+1 : Nat) : Int) = (k : Int)+1 := by omega
+  rw [hk] at hR
+  have he : (k : Int)+1-((k : Int)+1) = 0 := by omega
+  rw [he] at hR
+  have hc : cubic ((k : Int)+1) - cubic 0 =
+      (k : Int)*((k : Int)+1)*((k : Int)+2) := by
+    unfold cubic
+    grind
+  rw [hc] at hR
+  omega
+
+/-- Positions are in increasing spatial order. Their allowed residue
+sets increase as the active moduli decrease. This is the reversed-offset
+orientation of n-a in the anchored sieve. -/
+def nestedWindow (F : Nat → Nat → Bool) (H n : Nat) : Int :=
+  sumI (fun i => bit (F i) (n+i)) H
+
+theorem nested_window_rise (F : Nat → Nat → Bool) (H : Nat)
+    (hm : ∀ i x, bit (F i) x ≤ bit (F (i+1)) x) :
+    RiseBound (nestedWindow F H) := by
+  intro n
+  have hcomp : nestedWindow F H (n+1) ≤
+      sumI (fun i => bit (F (i+1)) (n+(i+1))) H := by
+    unfold nestedWindow
+    apply sum_le
+    intro i _
+    rw [show n+1+i = n+(i+1) by omega]
+    exact hm i _
+  let f := fun i : Nat => bit (F i) (n+i)
+  have hs := sum_append f 1 H
+  have hshift : sumI (fun i => f (1+i)) H =
+      sumI (fun i => bit (F (i+1)) (n+(i+1))) H := by
+    apply sum_congr
+    intro i _
+    rw [Nat.add_comm 1 i]
+  have hhead : sumI f 1 = bit (F 0) n := by
+    simp [f, sumI]
+  have hall : sumI f (1+H) = nestedWindow F H n + bit (F H) (n+H) := by
+    rw [Nat.add_comm 1 H, sumI]
+    rfl
+  rw [hshift, hhead, hall] at hs
+  have hb := bit_bounds (F 0) n
+  have he := bit_bounds (F H) (n+H)
+  omega
+
+theorem nested_window_period (F : Nat → Nat → Bool) (P H : Nat)
+    (hper : ∀ i x, F i (x+P) = F i x) :
+    ∀ n, nestedWindow F H (n+P) = nestedWindow F H n := by
+  intro n
+  unfold nestedWindow
+  apply sum_congr
+  intro i _
+  rw [show n+P+i = n+i+P by omega]
+  unfold bit
+  rw [hper i (n+i)]
+
+/-- Complete period moments of genuinely nested allowed classes yield
+a pointwise certificate without assuming symmetric Lipschitz continuity. -/
+theorem nested_moment_zero_free (F : Nat → Nat → Bool) (P H k : Nat)
+    (hP : k+1 ≤ P)
+    (hper : ∀ i x, F i (x+P) = F i x)
+    (hm : ∀ i x, bit (F i) x ≤ bit (F (i+1)) x)
+    (hcert : 3*(sumI (fun i => nestedWindow F H i*nestedWindow F H i) P -
+      (2*(k : Int)+1)*sumI (nestedWindow F H) P +
+      (P : Int)*(k : Int)*((k : Int)+1)) <
+        (k : Int)*((k : Int)+1)*((k : Int)+2)) :
+    ∀ z, nestedWindow F H z ≠ 0 := by
+  intro z hz
+  have h := cycle_zero_cone_one_sided (nestedWindow F H) P k z hP
+    (nested_window_period F P H hper) (nested_window_rise F H hm) hz
+  rw [moments_identity] at h
+  omega
+
+#print axioms cycle_zero_cone_one_sided
+#print axioms nested_window_rise
+#print axioms nested_window_period
+#print axioms nested_moment_zero_free
+
 end Erdos460.ConeWitness

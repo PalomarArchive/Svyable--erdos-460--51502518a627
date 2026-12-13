@@ -47,3 +47,28 @@ The weighted defect source in #256 targets the underlying identity.
 This is not a uniform proof of #460: the full active prime set must be
 included, the period can be huge, and effective window lengths/greedy
 ownership still require a same-endpoint argument. No Palomar submission.
+
+## One-sided cone: actual nested activation
+
+For the anchored convention n-a with increasing active prime sets in a,
+C(n)=sum_{a=L}^U I_a(n-a) satisfies C(n+1)<=C(n)+1, since after shifting
+the summation index each interior event has one extra activation layer;
+only one new boundary bit can be added. In increasing spatial position
+i=U-a, this is precisely nestedWindow with increasing allowed residue sets.
+The same argument on a forward cone of k+1 distinct positions now gives
+3 E_k >= k(k+1)(k+2) whenever a zero occurs. Strict reversal certifies
+every endpoint. No symmetric Lipschitz premise is needed.
+
+Symmetric-step falsifier in the full nested cutoff model: primes 2,3,
+offsets 1..4, n mod 6 = 5 to 0, C decreases from 3 to 1. We must use
+the asymmetric theorem, not the larger symmetric threshold.
+
+Executed independent tests: 18066 one-sided cyclic unit-rise cases
+(periods 2..7, values 0..3, all k from 1 to P-1), zero false positives.
+For the full nested live-prime windows with cutoff prime lists through
+11 and U below the next prime, 167 windows were tested. Exactly 34 were
+zero-free. With the same admissible root search, the scalar and the
+one-sided cone tests each certified 16. Thus the new threshold is a
+strict mathematical strengthening but does not yet improve the number
+of certified windows in this small nested #460-specific test set.
+The arithmetic pair-count bridge and a uniform bound are still required.
