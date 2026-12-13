@@ -1,0 +1,2 @@
+PASS: 162 strict CRT prefixes; 249 quarter-rough rejected rows
+repeat-owner fixture n=4797012488279016, owner=5, rows=19,43
