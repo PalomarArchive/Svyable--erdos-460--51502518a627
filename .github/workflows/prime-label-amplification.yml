@@ -47,11 +47,11 @@ jobs:
           from pathlib import Path
           s = Path(sys.argv[1]).read_text()
           reports = dict(re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", s))
-          expected = {"prime_coprime","common_gap","triple_gap","window_excludes_three","label_owner_unique"}
+          expected = {"prime_coprime","common_gap","triple_gap","window_excludes_three","rough_pair_excludes_three","label_owner_unique"}
           assert set(reports) == {"Erdos460.PrimeLabelAmplification."+x for x in expected}, reports
           for name, ax in reports.items():
               assert not ax or set(map(str.strip, ax.split(","))) <= {"propext","Classical.choice","Quot.sound"}, (name,ax)
-          print("Five declarations pass standard-axiom audit")
+          print("Six declarations pass standard-axiom audit")
           PY
           leanchecker -v research.AcquisitionFixedPoint
           leanchecker -v research.PrimeLabelAmplification
