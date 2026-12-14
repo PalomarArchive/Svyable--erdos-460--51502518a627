@@ -55,6 +55,30 @@ theorem window_excludes_three {n d e p q r D W L : Nat}
     hpd hpe hqd hqe hrd hre
   omega
 
+/-- The rough screen itself suffices across ALL positive scales:
+if the larger offset is at most each shared prime cubed, three
+distinct shared prime labels are impossible. -/
+theorem rough_pair_excludes_three {n d e p q r : Nat}
+    (hd : 0 < d) (hde : d < e) (hen : e < n)
+    (hp : Prime p) (hq : Prime q) (hr : Prime r)
+    (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r)
+    (hep : e ≤ p*p*p) (heq : e ≤ q*q*q) (her : e ≤ r*r*r)
+    (hpd : p ∣ n-d) (hpe : p ∣ n-e)
+    (hqd : q ∣ n-d) (hqe : q ∣ n-e)
+    (hrd : r ∣ n-d) (hre : r ∣ n-e) : False := by
+  have close (L : Nat) (hlp : L ≤ p) (hlq : L ≤ q) (hlr : L ≤ r)
+      (hL : e ≤ L*L*L) : False := by
+    have h := triple_gap hde hen hp hq hr hpq hpr hqr hlp hlq hlr
+      hpd hpe hqd hqe hrd hre
+    omega
+  by_cases hpq' : p ≤ q
+  · by_cases hpr' : p ≤ r
+    · exact close p (Nat.le_refl _) hpq' hpr' hep
+    · exact close r (by omega) (by omega) (Nat.le_refl _) her
+  · by_cases hqr' : q ≤ r
+    · exact close q (by omega) (Nat.le_refl _) hqr' heq
+    · exact close r (by omega) (by omega) (Nat.le_refl _) her
+
 /-- A shared prime label is owned by one actual selected offset;
 multiplicity across owners cannot be manufactured by copying a label. -/
 theorem label_owner_unique {n p a b : Nat} {S : Nat → Prop}
@@ -66,5 +90,6 @@ theorem label_owner_unique {n p a b : Nat} {S : Nat → Prop}
 #print axioms common_gap
 #print axioms triple_gap
 #print axioms window_excludes_three
+#print axioms rough_pair_excludes_three
 #print axioms label_owner_unique
 end Erdos460.PrimeLabelAmplification
