@@ -1,0 +1,27 @@
+name: Frozen prefix primorial equivalence
+on:
+  pull_request:
+    paths: ['research/FrozenPrefix.lean', '.github/workflows/frozen-prefix.yml']
+  push:
+    branches: ['research/parity-frozen-prefix-dec14']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Compile the pinned theorem and check its axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          lake exe cache get Mathlib.NumberTheory.Primorial Mathlib.Data.Nat.GCD.BigOperators Mathlib.Tactic.IntervalCases
+          lake env lean -DwarningAsError=true research/FrozenPrefix.lean | tee /tmp/frozen-prefix-axioms
+          grep -Fx "'Erdos460.FrozenPrefix.parity_frozen_prefix_iff' depends on axioms: [propext, Classical.choice, Quot.sound]" /tmp/frozen-prefix-axioms
