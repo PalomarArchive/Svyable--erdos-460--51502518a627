@@ -1,5 +1,6 @@
 from collections import defaultdict
 from itertools import combinations
+from fractions import Fraction
 
 def factors(m):
     ps = set()
@@ -32,8 +33,28 @@ def check(ok):
 
 def main():
     checks = 0
+    global_checks = 0
     for n in range(2, 401):
-        for rows in graph(n)[0].values():
+        bands, _ = graph(n)
+        all_rows = sorted(row for rows in bands.values() for row in rows)
+        W = sum((Fraction(1,d) for d,_ in all_rows), Fraction(0))
+        S2 = sum((Fraction(1,d*d) for d,_ in all_rows), Fraction(0))
+        Q = sum((Fraction(len(P),d*d) for d,P in all_rows), Fraction(0))
+        weighted = defaultdict(Fraction)
+        overlap = Fraction(0)
+        for d,P in all_rows:
+            for p in P:
+                weighted[p] += Fraction(1,d)
+        for (d,P),(e,R) in combinations(all_rows, 2):
+            check(len(P & R) <= 2)
+            overlap += Fraction(len(P & R), d*e)
+            global_checks += 1
+        Iw = sum(weighted.values(), Fraction(0))
+        second = sum((t*t for t in weighted.values()), Fraction(0))
+        check(second == Q + 2*overlap)
+        check(second <= Q + 2*(W*W-S2))
+        check(Iw*Iw <= len(weighted)*second)
+        for rows in bands.values():
             for (_, P), (_, Q) in combinations(rows, 2):
                 check(len(P & Q) <= 2)
                 checks += 1
@@ -46,6 +67,7 @@ def main():
             M = len(counts)
             check(I*I <= M*(I+2*N*(N-1)))
     check(checks == 22183)
+    check(global_checks == 112442)
     _, owners = graph(1156)
     for d in (155, 309):
         ps = factors(1156-d)
@@ -53,7 +75,7 @@ def main():
         check(not (ps & factors(1156)))
         check(all(owners[p] == 1 for p in (7, 11)))
     check(owners[13] == 77)
-    print(f"{checks} pair checks; moment inequalities and sharp fixture passed")
+    print(f"{checks} window pairs; {global_checks} all-scale pairs; exact weighted moments and sharp fixture passed")
 
 if __name__ == "__main__":
     main()
