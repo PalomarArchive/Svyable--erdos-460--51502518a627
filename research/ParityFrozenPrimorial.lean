@@ -220,3 +220,64 @@ theorem parity_frozen_prefix_iff {n D : ℕ} {S : ℕ → Prop}
 #print axioms frozen_prefix_iff
 #print axioms frozen_prefix_iff_primorial
 end Erdos460.FrozenPrefix
+
+namespace Erdos460.FrozenPrefix
+
+/-- In the interior of a frozen odd prefix the entire owner graph is a star. -/
+theorem frozen_unique_owner {n D d b : ℕ} {S : ℕ → Prop}
+    (g : Greedy n S) (hD : 2 ≤ D) (hn : D + 1 < n)
+    (all : ∀ p ≤ D, Nat.Prime p → p ∣ n - 1)
+    (hd : 3 ≤ d) (hdD : d ≤ D) :
+    (b < d ∧ S b ∧ ¬ Nat.Coprime (n-d) (n-b)) ↔ b = 1 := by
+  have pre := (frozen_prefix_iff g hD hn).mpr all
+  constructor
+  · rintro ⟨hbd, hs, bad⟩
+    have hb := (pre b (by omega)).mp hs
+    obtain ⟨p, hp, hpd, hpb⟩ := Nat.Prime.not_coprime_iff_dvd.mp bad
+    have hgap : p ∣ d-b := by
+      convert Nat.dvd_sub hpb hpd using 1
+      omega
+    have hpD := (Nat.le_of_dvd (by omega : 0 < d-b) hgap).trans (by omega : d-b ≤ D)
+    have a := all p hpD hp
+    by_contra hb1
+    have h : n-b = n-1+1 ∨ n-1 = n-b+1 := by omega
+    rcases h with e | e
+    · apply hp.not_dvd_one
+      convert Nat.dvd_sub hpb a using 1
+      omega
+    · apply hp.not_dvd_one
+      convert Nat.dvd_sub a hpb using 1
+      omega
+  · rintro rfl
+    refine ⟨by omega, (pre 1 (by omega)).mpr (by decide), ?_⟩
+    obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd (by omega : d-1 ≠ 1)
+    have hpD := (Nat.le_of_dvd (by omega : 0 < d-1) hpd).trans (by omega : d-1 ≤ D)
+    have a := all p hpD hp
+    have hq : p ∣ n-d := by
+      convert Nat.dvd_sub a hpd using 1
+      omega
+    exact Nat.not_coprime_of_dvd_of_dvd hp.one_lt hq a
+
+end Erdos460.FrozenPrefix
+
+#print axioms Erdos460.FrozenPrefix.frozen_unique_owner
+
+
+namespace Erdos460.FrozenPrefix
+
+/-- Small prime factors of a rejected mark are exactly those of its shifted offset. -/
+theorem frozen_prime_factor {n D d p : ℕ}
+    (hn : D + 1 < n) (hd : 1 ≤ d) (hdD : d ≤ D)
+    (all : ∀ r ≤ D, Nat.Prime r → r ∣ n - 1)
+    (hp : Nat.Prime p) (hpD : p ≤ D) :
+    p ∣ n-d ↔ p ∣ d-1 := by
+  have a := all p hpD hp
+  constructor <;> intro h
+  · convert Nat.dvd_sub a h using 1
+    omega
+  · convert Nat.dvd_sub a h using 1
+    omega
+
+end Erdos460.FrozenPrefix
+
+#print axioms Erdos460.FrozenPrefix.frozen_prime_factor
