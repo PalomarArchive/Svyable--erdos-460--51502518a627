@@ -1,13 +1,17 @@
 name: Multiscale blocker reuse
 on:
   push:
-    branches: [main, 'research/460-multiscale-reuse']
+    branches: [main, 'research/460-multiscale-reuse', 'research/460-late-owner-cuts']
     paths:
       - 'research/AcquisitionFixedPoint.lean'
       - 'research/DyadicToll.lean'
       - 'research/PackedChallenge.lean'
       - 'research/ScaleReuse.lean'
       - 'research/MiddleReuse.lean'
+      - 'research/LateCuts.lean'
+      - 'research/LateHall.lean'
+      - 'research/LateExample.lean'
+      - 'research/replay_late_cuts.py'
       - 'research/check-scale-reuse.sh'
       - 'research/replay_scale_reuse.py'
       - '.github/workflows/scale-reuse.yml'
@@ -19,6 +23,10 @@ on:
       - 'research/PackedChallenge.lean'
       - 'research/ScaleReuse.lean'
       - 'research/MiddleReuse.lean'
+      - 'research/LateCuts.lean'
+      - 'research/LateHall.lean'
+      - 'research/LateExample.lean'
+      - 'research/replay_late_cuts.py'
       - 'research/check-scale-reuse.sh'
       - 'research/replay_scale_reuse.py'
       - '.github/workflows/scale-reuse.yml'
