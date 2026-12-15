@@ -1,0 +1,34 @@
+{
+  "challenge_module": "ElementaryChallenge",
+  "solution_module": "ElementaryConsequences",
+  "theorem_names": [
+    "Erdos460.infiniteOffsetRule_exists_unique",
+    "Erdos460.ElementaryMean.proper_mean_42",
+    "Erdos460.ElementaryConsequences.proper_dyadic_84",
+    "Erdos460.ElementaryConsequences.proper_exception_count_42",
+    "Erdos460.ElementaryConsequences.proper_large_count",
+    "Erdos460.ElementaryConsequences.offset_family_proper_mean_42",
+    "Erdos460.ElementaryConsequences.offset_family_proper_oscillation_84",
+    "Erdos460.ElementaryConsequences.offset_family_proper_not_tendsto"
+  ],
+  "definition_names": [
+    "Erdos460.Rough",
+    "Erdos460.roughSet",
+    "Erdos460.Admissible",
+    "Erdos460.Greedy",
+    "Erdos460.weight",
+    "Erdos460.properWeight",
+    "Erdos460.offsetTranslate",
+    "Erdos460.InfiniteOffsetRule",
+    "Erdos460.truncatedOffsets",
+    "Erdos460.truncatedWeight",
+    "Erdos460.properOffsets",
+    "Erdos460.shift"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

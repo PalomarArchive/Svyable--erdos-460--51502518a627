@@ -81,6 +81,14 @@ name = "ElementaryMean"
 roots = ["ElementaryMean"]
 
 [[lean_lib]]
+name = "ElementaryConsequences"
+roots = ["ElementaryConsequences"]
+
+[[lean_lib]]
+name = "ElementaryChallenge"
+roots = ["ElementaryChallenge"]
+
+[[lean_lib]]
 name = "OffsetTransport"
 roots = ["OffsetTransport"]
 

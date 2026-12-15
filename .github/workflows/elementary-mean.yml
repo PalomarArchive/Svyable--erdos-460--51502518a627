@@ -17,7 +17,7 @@ jobs:
       - name: Exact finite regression tests
         run: python3 tests/test_elementary_budget.py
       - name: Build complete elementary mean
-        run: lake build ElementaryMean
+        run: lake build ElementaryConsequences
       - name: Audit all arithmetic and final theorem declarations
         run: |
           set -o pipefail
@@ -25,14 +25,29 @@ jobs:
           lake env lean ElementaryCoprime.lean | tee -a elementary-audit.log
           lake env lean ElementaryTail.lean | tee -a elementary-audit.log
           lake env lean ElementaryMean.lean | tee -a elementary-audit.log
+          lake env lean ElementaryConsequences.lean | tee -a elementary-audit.log
           python3 - <<'PY'
           import re
           s = open("elementary-audit.log").read()
           rows = re.findall(r"depends on axioms: \[([^\]]*)\]", s)
-          assert len(rows) + s.count("does not depend on any axioms") == 37, s
+          assert len(rows) + s.count("does not depend on any axioms") == 43, s
           for row in rows:
               assert {x.strip() for x in row.split(",")} <= {"propext", "Classical.choice", "Quot.sound"}, row
           PY
+      - name: Independent elementary Comparator replay
+        run: |
+          set -euxo pipefail
+          prefix=$(lean --print-prefix)
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          python3 - "$prefix" <<'PY'
+          import json, sys
+          cfg = json.load(open("comparator-elementary.json"))
+          cfg.pop("enable_nanoda", None)
+          cfg["external_kernels"] = {"nanoda": [sys.argv[1]+"/bin/nanoda_bin"], "con-ron": [sys.argv[1]+"/bin/con-ron"]}
+          json.dump(cfg, open("/tmp/comparator-460-elementary.json", "w"))
+          PY
+          lake comparator --config /tmp/comparator-460-elementary.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
