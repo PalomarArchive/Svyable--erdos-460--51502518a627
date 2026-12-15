@@ -1,0 +1,40 @@
+name: Cross-prime capacity wall core
+on:
+  pull_request:
+    paths: ['research/cross-prime-capacity-wall/README.md', 'research/cross-prime-capacity-wall/CapacityWallCore.lean', 'research/cross-prime-capacity-wall/check_capacity_wall.py', '.github/workflows/cross-prime-capacity-wall.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Kernel and standard axiom audit
+        run: |
+          set -eo pipefail
+          git rev-parse HEAD
+          lean --version
+          lean -DwarningAsError=true research/cross-prime-capacity-wall/CapacityWallCore.lean | tee capacity-wall.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source=Path('research/cross-prime-capacity-wall/CapacityWallCore.lean').read_text()
+          if re.search(r'\b(sorry|admit|native_decide)\b',source):
+              raise SystemExit('prohibited proof escape')
+          log=Path('capacity-wall.log').read_text()
+          for t in ['demand_le_capacity','capacity_below_demand','rectangular_capacity_sharp','rectangular_assignment','small_blocker_repeats','threshold_control']:
+              m=re.search(r"'CrossPrimeCapacityWall460\."+t+r"'(?: does not depend on any axioms| depends on axioms:\s*\[([^\]]*)\])",log)
+              if not m or not {a.strip() for a in (m[1] or '').split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}:
+                  raise SystemExit('axiom check failed: '+t+' '+log)
+          PY
+      - name: Exact capacity-wall replay
+        run: |
+          python3 research/cross-prime-capacity-wall/check_capacity_wall.py
+          python3 -O research/cross-prime-capacity-wall/check_capacity_wall.py

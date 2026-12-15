@@ -1,0 +1,28 @@
+'Erdos460.Acquisition.FactorRank.triangle' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rank_mean_transpose' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.leastPrime_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rank_mark_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rank_mean_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rough_rank_height' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rough_high_rank_small_offset' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rough_is_fresh' depends on axioms: [propext, Quot.sound]
+research/RoughFactorRank.lean:434:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a + b - 2*c - d ≥ 1
+  2*a - d ≤ 0
+where
+ a := ↑C * ↑K
+ b := ↑C * ↑(K + 1)
+ c := ↑C
+ d := ↑(2 * C + 1) * ↑K
+'Erdos460.Acquisition.FactorRank.factorization_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.highRank_rough_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.selected_partition' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.bounded_subsequence_of_mean' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

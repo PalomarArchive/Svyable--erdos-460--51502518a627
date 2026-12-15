@@ -1,0 +1,40 @@
+name: Harmonic band payment audit
+on:
+  pull_request:
+    paths:
+      - 'research/HarmonicBandPayment.lean'
+      - 'research/check_harmonic_band.py'
+      - '.github/workflows/harmonic-band-payment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+      - name: Verify exact head and axiom audit
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean -DwarningAsError=true research/HarmonicBandPayment.lean | tee /tmp/harmonic-audit.txt
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/harmonic-audit.txt').read()
+          names=['weight_nonneg','band_cap','band_payment','band_count_payment','boundary_payment']
+          for n in names:
+              matches=re.findall(r"'(?:HarmonicBand\.)?"+n+r"' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)",s)
+              if len(matches)!=1 or not set(filter(None,map(str.strip,matches[0].split(',')))) <= {'propext','Classical.choice','Quot.sound'}:
+                  raise SystemExit("Audit failed: "+n)
+          print("Five declarations audited")
+          PY
+          python3 research/check_harmonic_band.py
+          python3 -O research/check_harmonic_band.py

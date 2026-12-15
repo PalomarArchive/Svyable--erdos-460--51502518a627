@@ -1,0 +1,6 @@
+Y 17 D 714 hard 34 forced 12 all-paid 15 residual 0 pool 0 extension 0 forced-prime-mass (313367968269, 313367968281) optimal-excess(T=2) (90983950598, 90983950609) delay>2 mass (142968318907, 142968318912) multiplicity>2 mass (0, 0)
+Y 19 D 3114 hard 189 forced 49 all-paid 55 residual 0 pool 0 extension 0 forced-prime-mass (487262249000, 487262249049) optimal-excess(T=2) (213728434601, 213728434643) delay>2 mass (329822309391, 329822309417) multiplicity>2 mass (0, 0)
+Y 23 D 14936 hard 1076 forced 167 all-paid 219 residual 1 pool 2 extension 1 forced-prime-mass (640865050070, 640865050237) optimal-excess(T=2) (295690454921, 295690455063) delay>2 mass (453548852067, 453548852171) multiplicity>2 mass (26305697550, 26305697562)
+Y 29 D 80434 hard 6860 forced 669 all-paid 886 residual 0 pool 0 extension 0 forced-prime-mass (829927449552, 829927450221) optimal-excess(T=2) (415740064791, 415740065388) delay>2 mass (573336129589, 573336130032) multiplicity>2 mass (131955061748, 131955061820)
+Y 31 D 447839 hard 41890 forced 2645 all-paid 3767 residual 0 pool 0 extension 0 forced-prime-mass (980384203717, 980384206362) optimal-excess(T=2) (583468162152, 583468164567) delay>2 mass (778709890571, 778709892472) multiplicity>2 mass (178032415663, 178032415920)
+PASS: all five exact optima at T=2; independent progression verifier

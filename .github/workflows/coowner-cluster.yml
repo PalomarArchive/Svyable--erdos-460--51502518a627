@@ -1,0 +1,43 @@
+name: Coowner cluster exact-head audit
+on:
+  push:
+    branches: ['research/460-coowner-cluster-cancellation']
+  pull_request:
+    paths:
+      - 'research/CoownerCluster.lean'
+      - 'research/check-coowner-cluster.sh'
+      - 'research/check_coowner_cluster.py'
+      - 'research/CoownerCluster.md'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/coowner-cluster.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: coowner-cluster-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install leanprover/lean4:v4.36.0
+      - name: Compile, audit axioms, replay kernel and independent controls
+        shell: bash
+        run: |
+          set -o pipefail
+          bash research/check-coowner-cluster.sh 2>&1 | tee coowner-cluster-replay.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coowner-cluster-${{ github.sha }}
+          path: coowner-cluster-replay.log
+          if-no-files-found: ignore

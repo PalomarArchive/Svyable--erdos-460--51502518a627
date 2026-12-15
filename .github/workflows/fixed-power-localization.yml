@@ -1,0 +1,33 @@
+name: Fixed-power localization audit
+on:
+  pull_request:
+    paths:
+      - 'research/fixed-power-localization/**'
+      - 'ErdosAverageCertificates/**'
+      - 'Finite.lean'
+      - '.github/workflows/fixed-power-localization.yml'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+  push:
+    paths:
+      - 'research/fixed-power-localization/**'
+      - 'ErdosAverageCertificates/**'
+      - 'Finite.lean'
+      - '.github/workflows/fixed-power-localization.yml'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-localization:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Build exact analytic imports and audit localization
+        run: bash research/fixed-power-localization/check.sh

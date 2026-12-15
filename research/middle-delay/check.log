@@ -1,0 +1,20 @@
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+2dd20eeff17a6455433680dd3c74eb99b758ef57
+lean +leanprover/lean4:v4.36.0 -DwarningAsError=true research/middle-delay/Delay.lean
+'MiddleDelay.prime_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MiddleDelay.common_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MiddleDelay.distinct_prime_coprime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MiddleDelay.delayed_hit_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MiddleDelay.short_index_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MiddleDelay.short_block_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MiddleDelay.anchor_only_delay_accepts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MiddleDelay.short_block_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MiddleDelay.three_q_collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MiddleDelay.three_q_acceptance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MiddleDelay.delay_two_fixture' depends on axioms: [propext]
+LEAN_EXIT=0
+REPLAY_EXIT=0
+OPT_REPLAY_EXIT=0
+fe6d34aa0dd6536bda01a1652efd97b949d728e0912d142a1338144a728aca72  research/middle-delay/Delay.lean
+2ce45b2a28865c4d407f819f0ce42768ec240e13b17613c249b96162c88b93b5  research/middle-delay/replay.py
+ac590653b676d13ba1e5d57f2b5e87cf5da29dba9d44e3b3a46a6d09c82b9927  research/middle-delay/replay.json

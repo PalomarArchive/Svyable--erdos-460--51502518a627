@@ -1,0 +1,36 @@
+name: Shadow claim Lean audit
+on:
+  pull_request:
+    paths:
+      - 'research/shadow-claim/**'
+      - '.github/workflows/shadow-claim.yml'
+      - 'lean-toolchain'
+  push:
+    paths:
+      - 'research/shadow-claim/**'
+      - '.github/workflows/shadow-claim.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "ELAN_TOOLCHAIN=$(cat lean-toolchain)" >> "$GITHUB_ENV"
+      - name: Audit exact proof and shadow-claim accounting
+        run: |
+          set -o pipefail
+          python3 research/shadow-claim/check_shadow_claim.py --lean | tee shadow-claim.log
+          python3 -O research/shadow-claim/check_shadow_claim.py | tee -a shadow-claim.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shadow-claim-${{ github.sha }}
+          path: shadow-claim.log

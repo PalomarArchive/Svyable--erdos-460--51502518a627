@@ -1,0 +1,85 @@
+'Erdos460.Acquisition.prime_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.coprime_iff_no_common_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.greedy_iff_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.greedy_to_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.schedule_to_greedy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.schedule_exists_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.prime_deadline' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.anchor_owner' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.unit_mark_selected' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.schedule_iff_ledger' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.ledger_exists_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.fresh_iff_owner_or_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.delayed_predecessor' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.delayed_gap' depends on axioms: [propext, Quot.sound]
+research/AcquisitionFixedPoint.lean:459:51: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  a ≥ 0
+  a - b ≤ -1
+where
+ a := ↑k
+ b := ↑m
+research/AcquisitionFixedPoint.lean:460:27: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+  a - b ≥ 1
+  a - c ≤ -1
+where
+ a := ↑m
+ b := ↑n
+ c := ↑k
+research/AcquisitionFixedPoint.lean:460:51: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+  a - b ≥ 1
+  a - c ≥ 1
+where
+ a := ↑k
+ b := ↑n
+ c := ↑m
+research/AcquisitionFixedPoint.lean:462:33: error: omega could not prove the goal:
+No usable constraints found. You may need to unfold definitions so `omega` can see linear arithmetic facts about `Nat` and `Int`, which may also involve multiplication, division, and modular remainder by constants.
+research/AcquisitionFixedPoint.lean:463:47: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 0
+where
+ a := ↑m
+research/AcquisitionFixedPoint.lean:464:27: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+  a - b ≥ 1
+where
+ a := ↑m
+ b := ↑n
+research/AcquisitionFixedPoint.lean:484:6: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 0
+where
+ a := ↑m
+research/AcquisitionFixedPoint.lean:485:29: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a - b ≥ 1
+  a - b ≥ 1
+where
+ a := ↑m
+ b := ↑n
+'Erdos460.Acquisition.translated_to_greedy' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.greedy_to_translated' depends on axioms: [propext, sorryAx, Quot.sound]
+'Erdos460.Acquisition.translated_round_trip' depends on axioms: [propext, sorryAx, Quot.sound]
+'Erdos460.Acquisition.cost_support_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.support_of_translated' depends on axioms: [propext, Classical.choice, Quot.sound]

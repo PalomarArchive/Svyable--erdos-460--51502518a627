@@ -1,0 +1,43 @@
+name: Backward exclusion exact-head audit
+on:
+  push:
+    branches: [research/backward-exclusion-deadlines-20261212]
+  pull_request:
+    paths:
+      - research/BackwardExclusion.lean
+      - research/backward_exclusion_replay.py
+      - research/BackwardExclusion.md
+      - .github/workflows/backward-exclusion.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Build pinned finite library
+        run: lake build Finite
+      - name: Verify exact module and inspect dependencies
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          ! grep -nE '\b(sorry|admit|axiom)\b' research/BackwardExclusion.lean
+          lake env lean research/BackwardExclusion.lean 2>&1 | tee backward-audit.log
+          python3 - <<'PY'
+          import re
+          s=open("backward-audit.log").read()
+          rows=re.findall(r"depends on axioms: \[([^\]]*)\]",s)
+          assert len(rows)+s.count("does not depend on any axioms")==8,s
+          for row in rows:
+              assert {x.strip() for x in row.split(",")} <= {"propext","Classical.choice","Quot.sound"},row
+          PY
+      - name: Independent finite replay
+        run: python3 research/backward_exclusion_replay.py

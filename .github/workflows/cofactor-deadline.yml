@@ -1,0 +1,34 @@
+name: Cofactor deadline audit
+on:
+  push:
+    paths:
+      - 'research/cofactor-deadline/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/cofactor-deadline.yml'
+      - 'lean-toolchain'
+  pull_request:
+    paths:
+      - 'research/cofactor-deadline/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/cofactor-deadline.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "ELAN_TOOLCHAIN=$(cat lean-toolchain)" >> "$GITHUB_ENV"
+      - name: Replay exact head
+        run: |
+          git rev-parse HEAD
+          bash research/cofactor-deadline/check.sh

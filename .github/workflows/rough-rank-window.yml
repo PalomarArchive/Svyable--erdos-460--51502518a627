@@ -1,0 +1,42 @@
+name: Uniform rough rank window core
+on:
+  pull_request:
+    paths: ['research/UniformRoughRankWindow.md', 'research/RoughRankWindowCore.lean', 'research/check_rank_window.py', '.github/workflows/rough-rank-window.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Kernel and standard axiom audit
+        run: |
+          set -eo pipefail
+          git rev-parse HEAD
+          lean --version
+          lean -DwarningAsError=true research/RoughRankWindowCore.lean | tee rank-window.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source=Path('research/RoughRankWindowCore.lean').read_text()
+          if re.search(r'\b(sorry|admit|native_decide)\b',source):
+              raise SystemExit('prohibited proof escape')
+          log=Path('rank-window.log').read_text()
+          for t in ['pow_base_mono','low_tilt_cross','high_tilt_cross','rank_trichotomy','middle_rank_payment','prime_square_control']:
+              m=re.search(r"'RoughRankWindow460\."+t+r"' depends on axioms:\s*\[([^\]]*)\]",log)
+              if not m and ("'RoughRankWindow460."+t+"' does not depend on any axioms") in log.splitlines():
+                  continue
+              if not m or not {a.strip() for a in m[1].split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}:
+                  raise SystemExit('axiom check failed: '+t+' '+log)
+          PY
+      - name: Exact rank-window replay
+        run: |
+          python3 research/check_rank_window.py
+          python3 -O research/check_rank_window.py

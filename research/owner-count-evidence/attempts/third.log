@@ -1,0 +1,102 @@
+'Erdos460.Acquisition.OwnerCount.abel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.no_owner_unit' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.prefix_filter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.ledgerCost_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.ownerCost_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.ledger_abel' depends on axioms: [propext, Classical.choice, Quot.sound]
+OwnerCountIntegral.lean:185:37: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 1
+where
+ a := ↑t
+OwnerCountIntegral.lean:186:41: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≤ -1
+  a ≥ 1
+where
+ a := ↑t
+ b := Int.ofNat t
+OwnerCountIntegral.lean:188:60: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≤ -1
+  b ≤ -1
+  b - c ≤ 0
+  a ≥ 1
+where
+ a := ↑t
+ b := Int.ofNat (t + 1)
+ c := Int.ofNat t
+OwnerCountIntegral.lean:189:10: error(lean.unknownIdentifier): Unknown constant `Int.ofNat_mul`
+OwnerCountIntegral.lean:184:45: error: unsolved goals
+t : Nat
+ht : 0 < t
+ht0 : Int.ofNat t ≠ 0
+hs0 : Int.ofNat (t + 1) ≠ 0
+he : 1 * Int.ofNat (t + 1) - 1 * Int.ofNat t = 1
+⊢ Rat.divInt 1 (Int.ofNat t * Int.ofNat (t + 1)) = Rat.divInt 1 (Int.ofNat (t * (t + 1)))
+OwnerCountIntegral.lean:224:39: error: Invalid argument name `c` for function `Iff.mpr`
+
+Hint: Perhaps you meant one of the following parameter names:
+  • `a`: c̵a̲
+  • `b`: c̵b̲
+OwnerCountIntegral.lean:230:42: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≤ -1
+where
+ a := Int.ofNat d
+OwnerCountIntegral.lean:236:51: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 1
+where
+ a := ↑d
+OwnerCountIntegral.lean:237:30: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b - c ≤ -1
+  a ≥ 1
+where
+ a := ↑d
+ b := Int.ofNat 1 * Int.ofNat d
+ c := Int.ofNat 1
+OwnerCountIntegral.lean:237:41: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  b ≤ -1
+  a ≥ 1
+where
+ a := ↑d
+ b := Int.ofNat 1 * Int.ofNat d
+OwnerCountIntegral.lean:248:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  a ≥ 1
+where
+ a := ↑d
+OwnerCountIntegral.lean:255:50: error: Application type mismatch: The argument
+  Rat.add_le_add_left.mpr hh
+has type
+  ?m.92 + recip (n - 1) ≤ ?m.92 + 1
+but is expected to have type
+  1 + recip (n - 1) ≤ 2
+in the application
+  Rat.le_trans (Rat.add_le_add_right.mpr h) (Rat.add_le_add_left.mpr hh)
+OwnerCountIntegral.lean:260:37: error: Invalid argument name `c` for function `Iff.mpr`
+
+Hint: Perhaps you meant one of the following parameter names:
+  • `a`: c̵a̲
+  • `b`: c̵b̲
+OwnerCountIntegral.lean:258:53: error: unsolved goals
+n : Nat
+tau : Nat → Nat
+h : 0 ≤ count n tau (n - 1) * recip (n - 1)
+⊢ 0 ≤ count n tau (n - 1) * recip (n - 1) + recip (n - 1)
+OwnerCountIntegral.lean:271:39: error: Invalid argument name `c` for function `Iff.mpr`
+
+Hint: Perhaps you meant one of the following parameter names:
+  • `a`: c̵a̲
+  • `b`: c̵b̲
+'Erdos460.Acquisition.OwnerCount.recip_step' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.count_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.boundary_le' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.integral_sandwich' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.integral_divergence_iff' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]

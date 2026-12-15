@@ -1,0 +1,30 @@
+name: Two-sided owner pair capacity
+on:
+  pull_request:
+    paths:
+      - 'research/pair-capacity/**'
+      - 'research/delay-ownership/DelayOwnership.lean'
+      - '.github/workflows/pair-capacity.yml'
+      - 'lean-toolchain'
+  push:
+    paths:
+      - 'research/pair-capacity/**'
+      - 'research/delay-ownership/DelayOwnership.lean'
+      - '.github/workflows/pair-capacity.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-pair-capacity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+      - name: Replay Lean and two independent scans
+        run: bash research/pair-capacity/check.sh

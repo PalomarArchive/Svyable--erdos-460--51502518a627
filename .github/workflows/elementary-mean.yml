@@ -1,0 +1,40 @@
+name: Elementary unconditional mean audit
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Exact finite regression tests
+        run: python3 tests/test_elementary_budget.py
+      - name: Build complete elementary mean
+        run: lake build ElementaryMean
+      - name: Audit all arithmetic and final theorem declarations
+        run: |
+          set -o pipefail
+          lake env lean ElementaryDyadic.lean | tee elementary-audit.log
+          lake env lean ElementaryCoprime.lean | tee -a elementary-audit.log
+          lake env lean ElementaryTail.lean | tee -a elementary-audit.log
+          lake env lean ElementaryMean.lean | tee -a elementary-audit.log
+          python3 - <<'PY'
+          import re
+          s = open("elementary-audit.log").read()
+          rows = re.findall(r"depends on axioms: \[([^\]]*)\]", s)
+          assert len(rows) + s.count("does not depend on any axioms") == 37, s
+          for row in rows:
+              assert {x.strip() for x in row.split(",")} <= {"propext", "Classical.choice", "Quot.sound"}, row
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: elementary-mean-audit
+          path: elementary-audit.log
