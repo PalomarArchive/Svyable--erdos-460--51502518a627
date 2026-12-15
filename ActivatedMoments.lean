@@ -29,7 +29,8 @@ theorem allowed_inter (q d e : ℕ) (a b : Bool) :
     allowed q d e a b = allowed q d d a false ∩ allowed q e e b false := by
   ext x
   cases a <;> cases b <;>
-    (simp [allowed, oneAllowed, twoAllowed, Finset.mem_erase]; tauto)
+    simp [allowed, oneAllowed, twoAllowed, Finset.mem_erase]
+  all_goals tauto
 
 theorem joint_eq_inter (Q : Finset ℕ) (d e : ℕ) (A B : ℕ → Bool) :
     jointAssignments Q d e A B = event Q d A ∩ event Q e B := by
