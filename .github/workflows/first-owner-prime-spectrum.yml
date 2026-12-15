@@ -28,7 +28,6 @@ jobs:
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha }}"
           if grep -En '\b(sorry|admit|native_decide|sorryAx)\b' FirstOwnerPrimeSpectrum.lean; then exit 1; fi
-          lake update
           lake exe cache get
           lake env lean -DwarningAsError=true -o FirstOwnerPrimeSpectrum.olean FirstOwnerPrimeSpectrum.lean | tee audit.log
           python3 - <<'PY'
@@ -39,3 +38,4 @@ jobs:
           for row in rows:
               assert set(filter(None, row.split(", "))) <= {"propext", "Classical.choice", "Quot.sound"}, row
           PY
+
