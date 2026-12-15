@@ -51,7 +51,7 @@ theorem scan_mem_iff {b : Bool} {n : ℕ} {A : Finset ℕ}
       then insert m (scan b n k) else scan b n k)) ↔
       t ∈ A ∧ n-(k+1) ≤ t
     by_cases hm : m ∈ A
-    · rw [if_pos (hstep.mpr hm), Finset.mem_insert, ih t]
+    · rw [ite_eq_left (hstep.mpr hm), Finset.mem_insert, ih t]
       constructor
       · rintro (he | ⟨ht,hcut⟩)
         · exact ⟨he.symm ▸ hm,by omega⟩
@@ -60,7 +60,7 @@ theorem scan_mem_iff {b : Bool} {n : ℕ} {A : Finset ℕ}
         by_cases he : t = m
         · exact Or.inl he
         · exact Or.inr ⟨ht,by omega⟩
-    · rw [if_neg (fun h => hm (hstep.mp h)), ih t]
+    · rw [ite_eq_right (fun h => hm (hstep.mp h)), ih t]
       constructor
       · rintro ⟨ht,hcut⟩
         exact ⟨ht,by omega⟩

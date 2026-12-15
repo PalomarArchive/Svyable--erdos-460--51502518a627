@@ -13,6 +13,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source revision
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
       - uses: leanprover/lean-action@v1
         with:
           build: false
@@ -23,8 +28,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake env lean ActivatedMoments.lean | tee activated-audit.log
-          lake env lean ActivatedMomentTests.lean | tee activated-tests.log
+          lake env lean -DwarningAsError=true ActivatedMoments.lean | tee activated-audit.log
+          lake env lean -DwarningAsError=true ActivatedMomentTests.lean | tee activated-tests.log
           python3 - <<'PY'
           import pathlib, re
           s = pathlib.Path("activated-audit.log").read_text()

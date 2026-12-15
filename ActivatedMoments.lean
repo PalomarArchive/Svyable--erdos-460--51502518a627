@@ -29,7 +29,7 @@ theorem allowed_inter (q d e : ℕ) (a b : Bool) :
     allowed q d e a b = allowed q d d a false ∩ allowed q e e b false := by
   ext x
   cases a <;> cases b <;>
-    simp [allowed, oneAllowed, twoAllowed, Finset.mem_erase] <;> tauto
+    (simp [allowed, oneAllowed, twoAllowed, Finset.mem_erase]; tauto)
 
 theorem joint_eq_inter (Q : Finset ℕ) (d e : ℕ) (A B : ℕ → Bool) :
     jointAssignments Q d e A B = event Q d A ∩ event Q e B := by
@@ -78,7 +78,7 @@ theorem normalized_event (Q : Finset ℕ) (hQ : ∀ q ∈ Q, 2 ≤ q)
   rw [he]
   apply Finset.prod_congr rfl
   intro q _
-  cases h : A q <;> simp [joint, single, h]
+  cases A q <;> simp [joint, single]
 
 /-- The diagonal counts the event once, not the square of its probability. -/
 theorem diagonal_count (Q : Finset ℕ) (d : ℕ) (A : ℕ → Bool) :

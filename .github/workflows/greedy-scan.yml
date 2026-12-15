@@ -11,6 +11,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source revision
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
       - name: Exhaustive independent finite oracle
         run: python3 scripts/greedy_scan_oracle.py
       - uses: leanprover/lean-action@v1
@@ -20,11 +26,11 @@ jobs:
       - name: Build Mathlib-only scan proof
         run: lake build GreedyScan
       - name: Kernel regression tests
-        run: lake env lean GreedyScanTests.lean
+        run: lake env lean -DwarningAsError=true GreedyScanTests.lean
       - name: Audit exact transitive axioms
         run: |
           set -o pipefail
-          lake env lean GreedyScan.lean | tee scan-audit.log
+          lake env lean -DwarningAsError=true GreedyScan.lean | tee scan-audit.log
           python3 - <<'PY'
           import re
           s = open("scan-audit.log").read()
@@ -47,6 +53,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: greedy-scan-audit-${{ github.sha }}
+          name: greedy-scan-audit-${{ github.event.pull_request.head.sha || github.sha }}
           path: scan-audit.log
           if-no-files-found: warn
