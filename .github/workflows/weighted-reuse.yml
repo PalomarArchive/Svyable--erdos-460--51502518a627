@@ -1,0 +1,41 @@
+name: Weighted reuse audit
+on:
+  push:
+    paths:
+      - 'research/weighted-reuse/**'
+      - 'research/delay-ownership/DelayOwnership.lean'
+      - '.github/workflows/weighted-reuse.yml'
+  pull_request:
+    paths:
+      - 'research/weighted-reuse/**'
+      - 'research/delay-ownership/DelayOwnership.lean'
+      - '.github/workflows/weighted-reuse.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "ELAN_TOOLCHAIN=$(cat lean-toolchain)" >> "$GITHUB_ENV"
+      - name: Check both Lean modules and replay exact witnesses
+        run: |
+          set -euo pipefail
+          D=$(mktemp -d)
+          cp research/delay-ownership/DelayOwnership.lean research/weighted-reuse/WeightedReuse.lean "$D"
+          ROOT="$PWD"
+          cd "$D"
+          export LEAN_PATH="$D"
+          lean -DwarningAsError=true -o DelayOwnership.olean DelayOwnership.lean
+          lean -DwarningAsError=true -o WeightedReuse.olean WeightedReuse.lean | tee axioms.txt
+          test "$(grep -c 'depends on axioms:' axioms.txt)" = 4
+          if grep -vE "^'[^']+' depends on axioms: \[(propext|Classical.choice|Quot.sound)(, (propext|Classical.choice|Quot.sound))*\]$" axioms.txt; then exit 1; fi
+          leanchecker WeightedReuse
+          python3 "$ROOT/research/weighted-reuse/replay.py"
+          python3 -O "$ROOT/research/weighted-reuse/replay.py"

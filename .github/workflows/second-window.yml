@@ -1,0 +1,49 @@
+name: Second-window owner theorem
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+          use-mathlib-cache: false
+      - name: Check proof and exact axiom inventory
+        run: |
+          set -o pipefail
+          lean -DwarningAsError=true research/SecondWindow.lean | tee audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          expected = {'Erdos460SecondWindow.' + x for x in (
+            'coprime_offset','eligible_odd','collision_owner_one','window_iff',
+            'rejection_iff','witness_prime','sharp_beyond_window')}
+          source = Path('research/SecondWindow.lean').read_text()
+          if re.search(r'\b(sorry|admit|axiom|unsafe|native_decide)\b',source):
+              raise SystemExit('Forbidden proof escape')
+          rows = re.findall(r"^'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)\s*$",Path('audit.log').read_text(),re.M)
+          if len(rows) != len(expected) or {n for n,_ in rows} != expected:
+              raise SystemExit('Audit inventory mismatch')
+          for name, row in rows:
+              axioms = {a.strip() for a in row.split(',') if a.strip()}
+              if axioms - {'propext','Classical.choice','Quot.sound'}:
+                  raise SystemExit(f'{name}: unapproved axiom')
+          PY
+      - name: Independent arithmetic replay
+        run: |
+          python3 research/second-window-check.py
+          python3 -O research/second-window-check.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: second-window-axiom-audit
+          path: audit.log
+          if-no-files-found: ignore

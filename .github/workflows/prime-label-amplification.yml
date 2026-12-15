@@ -1,0 +1,59 @@
+name: Prime label amplification audit
+on:
+  push:
+    branches: ['research/460-prime-label-amplification-dec14']
+  pull_request:
+    paths:
+      - 'research/PrimeLabelAmplification.lean'
+      - 'research/replay_prime_label_amplification.py'
+      - '.github/workflows/prime-label-amplification.yml'
+      - 'research/AcquisitionFixedPoint.lean'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PROOF_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PROOF_HEAD }}
+          persist-credentials: false
+      - name: Confirm exact head
+        run: test "$(git rev-parse HEAD)" = "$PROOF_HEAD"
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "$("$HOME/.elan/bin/elan" which lean | xargs dirname)" >> "$GITHUB_PATH"
+      - name: Lean, standard-axiom audit, independent replay, arithmetic test
+        shell: bash
+        run: |
+          set -euo pipefail
+          lean --version | grep -F 'version 4.36.0,'
+          out="$(mktemp -d)"
+          trap 'rm -rf "$out"' EXIT
+          mkdir -p "$out/research"
+          export LEAN_PATH="$out"
+          if grep -nE '\b(sorry|admit|axiom|sorryAx|native_decide|unsafe|implemented_by|extern|constant)\b' research/PrimeLabelAmplification.lean; then exit 1; fi
+          lean -j1 -DwarningAsError=true -o "$out/research/AcquisitionFixedPoint.olean" research/AcquisitionFixedPoint.lean > "$out/base.log"
+          lean -j1 -DwarningAsError=true -o "$out/research/PrimeLabelAmplification.olean" research/PrimeLabelAmplification.lean | tee "$out/audit.log"
+          python3 - "$out/audit.log" <<'PY'
+          import re, sys
+          from pathlib import Path
+          s = Path(sys.argv[1]).read_text()
+          reports = dict(re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", s))
+          expected = {"prime_coprime","common_gap","triple_gap","window_excludes_three","rough_pair_excludes_three","label_owner_unique"}
+          assert set(reports) == {"Erdos460.PrimeLabelAmplification."+x for x in expected}, reports
+          for name, ax in reports.items():
+              assert not ax or set(map(str.strip, ax.split(","))) <= {"propext","Classical.choice","Quot.sound"}, (name,ax)
+          print("Six declarations pass standard-axiom audit")
+          PY
+          leanchecker -v research.AcquisitionFixedPoint
+          leanchecker -v research.PrimeLabelAmplification
+          python3 research/replay_prime_label_amplification.py
+          echo PRIME_LABEL_AMPLIFICATION_EXIT=0

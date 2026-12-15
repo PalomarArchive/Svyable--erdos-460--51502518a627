@@ -1,0 +1,63 @@
+name: Rough increment finite audit
+on:
+  push:
+    paths:
+      - 'research/RoughIncrement.lean'
+      - 'research/RoughIncrementLaw.md'
+      - 'research/check_rough_increment.py'
+      - 'research/check_rough_flux.py'
+      - 'research/RoughIncrementFlux.md'
+      - '.github/workflows/rough-increment.yml'
+  pull_request:
+    paths:
+      - 'research/RoughIncrement.lean'
+      - 'research/RoughIncrementLaw.md'
+      - 'research/check_rough_increment.py'
+      - 'research/check_rough_flux.py'
+      - 'research/RoughIncrementFlux.md'
+      - '.github/workflows/rough-increment.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  finite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Record exact revision
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          git rev-parse HEAD | tee revision.log
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Standalone finite theorem and named axiom audit
+        run: |
+          set -o pipefail
+          lake env lean -DwarningAsError=true research/RoughIncrement.lean | tee rough-increment-audit.log
+          python3 - <<'PY'
+          import re
+          s=open('rough-increment-audit.log').read()
+          rows=re.findall(r"depends on axioms: \[([^\]]*)\]", s)
+          assert len(rows)+s.count("does not depend on any axioms")==13, s
+          for row in rows:
+              assert {x.strip() for x in row.split(",")} <= {"propext","Classical.choice","Quot.sound"}, row
+          PY
+      - name: Exact independent rational replay
+        run: |
+          python3 research/check_rough_increment.py
+          python3 -O research/check_rough_increment.py
+          python3 research/check_rough_flux.py
+          python3 -O research/check_rough_flux.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rough-increment-audit
+          path: |
+            rough-increment-audit.log
+            revision.log

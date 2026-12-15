@@ -1,0 +1,23 @@
+name: Quarter-rough weighted obstruction
+on:
+  pull_request:
+    paths:
+      - 'research/quarter-rough-weight-wall/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/quarter-rough-weight-wall.yml'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - run: bash research/quarter-rough-weight-wall/check.sh

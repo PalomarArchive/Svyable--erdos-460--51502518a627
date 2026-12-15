@@ -1,0 +1,40 @@
+name: Same-sequence concentration (lower + deep-rough)
+on:
+  push:
+    paths: ['research/SameSequenceConcentration.lean','research/check_same_sequence.py','.github/workflows/same-sequence-concentration.yml','lean-toolchain','lake-manifest.json']
+  pull_request:
+    paths: ['research/SameSequenceConcentration.lean','research/check_same_sequence.py','.github/workflows/same-sequence-concentration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with: {build: false, test: false}
+      - name: Lean core and exact axiom inventory
+        run: |
+          set -euo pipefail
+          lake exe cache get $(awk '/^public import /{ print $3 }' research/SameSequenceConcentration.lean | sort -u)
+          lake env lean -DwarningAsError=true research/SameSequenceConcentration.lean | tee /tmp/same-sequence-axioms.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text=Path('/tmp/same-sequence-axioms.txt').read_text()
+          rows=re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]",text,re.S)
+          if len(rows)!=22: raise SystemExit(f'expected 22 axiom rows, got {len(rows)}')
+          for name,row in rows:
+              ax={x.strip() for x in row.replace('\n',' ').split(',') if x.strip()}
+              if ax-{'propext','Classical.choice','Quot.sound'}: raise SystemExit(f'{name}: {ax}')
+          src=Path('research/SameSequenceConcentration.lean').read_text()
+          if re.search(r'\b(sorry|native_decide)\b',src.replace('zero sorry','')):
+              raise SystemExit('forbidden escape in source')
+          PY
+      - name: Exact checker (normal and optimized)
+        run: |
+          python3 research/check_same_sequence.py
+          python3 -O research/check_same_sequence.py

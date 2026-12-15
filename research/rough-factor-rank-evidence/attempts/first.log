@@ -1,0 +1,126 @@
+research/RoughFactorRank.lean:43:9: error: unsolved goals
+case zero
+f : Nat → Nat
+a : Nat
+h : a ≤ 0
+he : a = 0
+⊢ psum f 0 ≤ psum f 0
+research/RoughFactorRank.lean:48:4: error: unsolved goals
+case pos
+f : Nat → Nat
+a b : Nat
+ih : a ≤ b → psum f a ≤ psum f b
+h : a ≤ b + 1
+ha : a = b + 1
+⊢ psum f (b + 1) ≤ psum f (b + 1)
+research/RoughFactorRank.lean:57:38: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+  a + b ≥ 0
+  a + b - d - e ≥ 1
+where
+ a := ↑(f 0)
+ b := ↑(psum (fun i => f (i + 1)) n)
+ c := ↑(f (n + 1))
+ d := ↑(psum f n)
+ e := ↑(f n)
+research/RoughFactorRank.lean:57:33: error: This simp argument is unused:
+  ih
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [psum]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+research/RoughFactorRank.lean:72:4: error: `simp` made no progress
+research/RoughFactorRank.lean:88:8: error: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  psum (fun i => psum (F i) (n + 1 - i)) n
+in the target expression
+  psum (fun i => psum (F i) (n - i)) n + (psum (fun j => F (n - j) j) n + F (n - n) n) =
+    psum (fun i => psum (F i) (n + 1 - i)) (n + 1)
+
+case succ
+F : Nat → Nat → Nat
+n : Nat
+ih : psum (fun t => psum (fun j => F (t - j) j) (t + 1)) n = psum (fun i => psum (F i) (n - i)) n
+he : psum (fun i => psum (F i) (n + 1 - i)) n = psum (fun i => psum (F i) (n - i) + F i (n - i)) n
+⊢ psum (fun i => psum (F i) (n - i)) n + (psum (fun j => F (n - j) j) n + F (n - n) n) =
+    psum (fun i => psum (F i) (n + 1 - i)) (n + 1)
+research/RoughFactorRank.lean:147:5: error: unknown tactic
+research/RoughFactorRank.lean:146:37: error: unsolved goals
+m : Nat
+hm : 1 < m
+a : Nat
+ha : Prime a
+hdiv : a ∣ m
+p : Nat
+left✝ : p ≤ a
+hp : Prime p ∧ p ∣ m
+hmin : ∀ (c : Nat), c < p → ¬(Prime c ∧ c ∣ m)
+q : Nat
+hq : Prime q
+hqd : q ∣ m
+⊢ p ≤ q
+research/RoughFactorRank.lean:177:10: error: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+research/RoughFactorRank.lean:179:10: error: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+research/RoughFactorRank.lean:187:6: error(lean.synthInstanceFailed): failed to synthesize instance of type class
+  Decidable (LowRank K m)
+
+Hint: Type class instance resolution failures can be inspected with the `set_option trace.Meta.synthInstance true` command.
+research/RoughFactorRank.lean:190:8: error: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+research/RoughFactorRank.lean:198:8: error: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+research/RoughFactorRank.lean:211:8: error: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+research/RoughFactorRank.lean:245:10: error: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+research/RoughFactorRank.lean:248:10: error: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+research/RoughFactorRank.lean:278:52: error: Variable name `hd` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hd
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+research/RoughFactorRank.lean:290:3: error: unknown tactic
+research/RoughFactorRank.lean:287:55: error: unsolved goals
+n d : Nat
+tau : Nat → Nat
+h : Ledger n tau
+hd : d < n
+hr : Rough (n - d) d
+p : Nat
+hp : Prime p
+hpd : p ∣ n - d
+⊢ d ≤ tau p
+'Erdos460.Acquisition.FactorRank.triangle' depends on axioms: [sorryAx]
+'Erdos460.Acquisition.FactorRank.rank_mean_transpose' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'Erdos460.Acquisition.FactorRank.leastPrime_exists' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rank_mark_exact' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rank_mean_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rough_rank_height' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rough_high_rank_small_offset' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rough_is_fresh' depends on axioms: [sorryAx]

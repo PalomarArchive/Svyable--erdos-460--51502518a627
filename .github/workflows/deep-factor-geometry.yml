@@ -1,0 +1,73 @@
+name: Deep-factor geometry exact-head audit
+on:
+  pull_request:
+    paths:
+      - 'research/DeepFactorGeometry.lean'
+      - 'research/InactiveResidueCompression.lean'
+      - 'research/InactiveResidueCompression.md'
+      - 'research/check_inactive_compression.py'
+      - 'research/DeepFactorGeometry.md'
+      - 'research/check_deep_factor_geometry.py'
+      - '.github/workflows/deep-factor-geometry.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Certified core, full-head audit and both falsifier modes
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          python3 research/check_deep_factor_geometry.py
+          python3 -O research/check_deep_factor_geometry.py
+          python3 research/check_inactive_compression.py
+          python3 -O research/check_inactive_compression.py
+          lean -DwarningAsError=true research/InactiveResidueCompression.lean | tee /tmp/inactive-axioms.log
+          lean -DwarningAsError=true research/DeepFactorGeometry.lean | tee /tmp/deep-axioms.log
+          python3 - <<'PY'
+          import re
+          s=open('/tmp/deep-axioms.log').read()
+          assert 'sorryAx' not in s and 'error:' not in s
+          for name in ('member_divides_product','power_le_product','deep_factor_capacity',
+              'deep_no_two_factors','deep_prime_or_unit','deep_divisor_residue',
+              'deep_pairwise_coprime','deep_admissible_after_any_history',
+              'deep_factor_exclusion','composite_falsifier','factor_nonprime',
+              'deep_unit_prime_semiprime','deep_composite_semiprime',
+              'deep_composite_pair_row','pair_row_offset_unique',
+              'pair_row_residues','shared_factor_gap','pair_row_no_shared_factor',
+              'pair_integer_tariff','reciprocal_cross','pair_reciprocal_tariff',
+              'pair_mass_cost_bound'):
+              key='Erdos460DeepGeometry.'+name
+              m=re.search(r"'"+re.escape(key)+r"' depends on axioms: \[([^]]*)\]",s)
+              assert m, 'missing exact theorem '+name
+              assert {x.strip() for x in m[1].split(',')} <= {
+                  'propext','Classical.choice','Quot.sound'},(name,m[1])
+          print('PASS exact-head standard axioms only')
+          PY
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          code=Path('research/InactiveResidueCompression.lean').read_text()
+          output=Path('/tmp/inactive-axioms.log').read_text()
+          assert 'sorryAx' not in output and 'error:' not in output
+          names=re.findall(r'(?m)^#print axioms ([A-Za-z][A-Za-z0-9_]*)$',code)
+          assert len(names)==17,len(names)
+          for name in names:
+              m=re.search(r"'Erdos460InactiveCompression\."+re.escape(name)+
+                          r"' depends on axioms: \[([^\]]*)\]",output)
+              assert m, 'missing '+name
+              actual={a.strip() for a in m[1].split(',')}
+              assert actual <= {'propext','Classical.choice','Quot.sound'},(name,actual)
+          print('PASS 17 exact inactive-compression audits, standard axioms only')
+          PY

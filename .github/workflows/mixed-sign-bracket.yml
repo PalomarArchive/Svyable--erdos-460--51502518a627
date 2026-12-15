@@ -1,0 +1,48 @@
+name: Mixed sign bracket replay
+on:
+  push:
+    branches: [main, 'research/mixed-sign-bracket']
+    paths:
+      - 'research/MixedSignBracket.lean'
+      - 'research/mixed-sign-bracket-check.py'
+      - '.github/workflows/mixed-sign-bracket.yml'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+  pull_request:
+    paths:
+      - 'research/MixedSignBracket.lean'
+      - 'research/mixed-sign-bracket-check.py'
+      - '.github/workflows/mixed-sign-bracket.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+          test: false
+      - name: Check research lemmas on the repository pin
+        run: |
+          set -euo pipefail
+          lake exe cache get $(awk '/^public import /{ print $3 }' research/MixedSignBracket.lean | sort -u)
+          lake env lean -DwarningAsError=true research/MixedSignBracket.lean | tee /tmp/mixed-sign-bracket-axioms.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("/tmp/mixed-sign-bracket-axioms.txt").read_text()
+          rows = re.findall(r"depends on axioms: \[([^\]]*)\]", text)
+          assert len(rows) + text.count("does not depend on any axioms") == 6, text
+          for row in rows:
+              assert {x.strip() for x in row.split(",")} <= {"propext", "Classical.choice", "Quot.sound"}, row
+          PY
+      - name: Replay bracket audit
+        run: |
+          set -euo pipefail
+          python3 -O research/mixed-sign-bracket-check.py

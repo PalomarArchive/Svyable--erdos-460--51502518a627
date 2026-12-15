@@ -1,0 +1,39 @@
+name: Masked backward packing audit
+on:
+  push:
+    branches:
+      - 'research/masked-backward-packing-*'
+  pull_request:
+    paths:
+      - 'research/MaskedBackwardPacking.lean'
+      - 'research/AcquisitionFixedPoint.lean'
+      - 'research/masked-backward-packing/**'
+      - '.github/workflows/masked-backward-packing.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-head:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify immutable head
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+      - name: Install pinned Lean
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+      - name: Compile and audit
+        run: bash research/masked-backward-packing/replay.sh
+      - name: Independent fresh worktree replay
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/rewind-replay" "$EXPECTED_SHA"
+          cd "$RUNNER_TEMP/rewind-replay"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          bash research/masked-backward-packing/replay.sh

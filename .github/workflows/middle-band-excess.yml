@@ -1,0 +1,37 @@
+name: Middle-band excess audit
+on:
+  pull_request:
+    paths:
+      - 'research/middle-band-excess/**'
+      - '.github/workflows/middle-band-excess.yml'
+      - 'lean-toolchain'
+  push:
+    paths:
+      - 'research/middle-band-excess/**'
+      - '.github/workflows/middle-band-excess.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "ELAN_TOOLCHAIN=$(cat lean-toolchain)" >> "$GITHUB_ENV"
+      - name: Kernel, axiom and owner histogram audits
+        run: |
+          set -o pipefail
+          python3 research/middle-band-excess/check.py --lean --full | tee middle-band-excess.log
+          python3 -O research/middle-band-excess/check.py | tee -a middle-band-excess.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: middle-band-excess-${{ github.sha }}
+          path: middle-band-excess.log

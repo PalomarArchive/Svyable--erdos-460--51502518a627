@@ -1,0 +1,272 @@
+{
+  "fixtures": [
+    {
+      "D": 421,
+      "Y": 2,
+      "actual_owners": [
+        81,
+        51,
+        151
+      ],
+      "child_mass": "1151/7429",
+      "children": [
+        17,
+        19,
+        23
+      ],
+      "common_first_hit": 13,
+      "deadlines": [
+        421,
+        127,
+        151
+      ],
+      "direct_replay": true,
+      "mass_times_root_owner": "3453/7429",
+      "n_bits": 570,
+      "root_owner": 3,
+      "root_prime": 5,
+      "scan_count": 30
+    },
+    {
+      "D": 631,
+      "Y": 5,
+      "actual_owners": [
+        277,
+        103,
+        193,
+        287,
+        217,
+        241
+      ],
+      "child_mass": "740850012/5037203051",
+      "children": [
+        31,
+        37,
+        41,
+        43,
+        47,
+        53
+      ],
+      "common_first_hit": 29,
+      "deadlines": [
+        277,
+        103,
+        193,
+        631,
+        311,
+        241
+      ],
+      "direct_replay": true,
+      "mass_times_root_owner": "5185950084/5037203051",
+      "n_bits": 869,
+      "root_owner": 7,
+      "root_prime": 11,
+      "scan_count": 29
+    },
+    {
+      "D": 1511,
+      "Y": 11,
+      "actual_owners": [
+        577,
+        283,
+        169,
+        181,
+        757,
+        193,
+        521,
+        877
+      ],
+      "child_mass": "51956812326846/434329083441619",
+      "children": [
+        53,
+        59,
+        61,
+        67,
+        71,
+        73,
+        79,
+        83
+      ],
+      "common_first_hit": 47,
+      "deadlines": [
+        577,
+        283,
+        1511,
+        181,
+        757,
+        193,
+        521,
+        877
+      ],
+      "direct_replay": true,
+      "mass_times_root_owner": "675438560248998/434329083441619",
+      "n_bits": 2121,
+      "root_owner": 13,
+      "root_prime": 17,
+      "scan_count": 36
+    },
+    {
+      "D": 3307,
+      "Y": 2,
+      "actual_owners": [
+        81,
+        51,
+        151,
+        129,
+        75,
+        87,
+        177,
+        271,
+        201,
+        225,
+        367,
+        135,
+        415,
+        439,
+        159,
+        487,
+        345,
+        369,
+        207,
+        619
+      ],
+      "child_mass": "3634417358237834374292997930643040/7754324487462449580421688873809769",
+      "children": [
+        17,
+        19,
+        23,
+        29,
+        31,
+        37,
+        41,
+        43,
+        47,
+        53,
+        59,
+        61,
+        67,
+        71,
+        73,
+        79,
+        83,
+        89,
+        97,
+        101
+      ],
+      "common_first_hit": 13,
+      "deadlines": [
+        421,
+        127,
+        151,
+        709,
+        199,
+        1567,
+        751,
+        271,
+        577,
+        331,
+        367,
+        3307,
+        1621,
+        439,
+        1327,
+        487,
+        1009,
+        547,
+        1759,
+        619
+      ],
+      "direct_replay": true,
+      "mass_times_root_owner": "10903252074713503122878993791929120/7754324487462449580421688873809769",
+      "n_bits": 4639,
+      "root_owner": 3,
+      "root_prime": 5,
+      "scan_count": 177
+    }
+  ],
+  "primorial_checks": {
+    "parent_edges": 617,
+    "primorials": {
+      "11": {
+        "D": 48,
+        "direct_replay": true,
+        "groups": 0,
+        "max_children": 0,
+        "middle_count": 10,
+        "n": 2310
+      },
+      "13": {
+        "D": 173,
+        "direct_replay": true,
+        "groups": 0,
+        "max_children": 0,
+        "middle_count": 29,
+        "n": 30030
+      },
+      "17": {
+        "D": 714,
+        "direct_replay": true,
+        "groups": 1,
+        "max_children": 1,
+        "middle_count": 93,
+        "n": 510510
+      },
+      "19": {
+        "D": 3114,
+        "direct_replay": true,
+        "groups": 3,
+        "max_children": 1,
+        "middle_count": 328,
+        "n": 9699690
+      },
+      "23": {
+        "D": 14936,
+        "direct_replay": true,
+        "groups": 11,
+        "max_children": 2,
+        "middle_count": 1289,
+        "n": 223092870
+      },
+      "29": {
+        "D": 80434,
+        "direct_replay": false,
+        "groups": 76,
+        "max_children": 2,
+        "middle_count": 5691,
+        "n": 6469693230
+      },
+      "3": {
+        "D": 2,
+        "direct_replay": true,
+        "groups": 0,
+        "max_children": 0,
+        "middle_count": 0,
+        "n": 6
+      },
+      "31": {
+        "D": 447839,
+        "direct_replay": false,
+        "groups": 492,
+        "max_children": 2,
+        "middle_count": 26562,
+        "n": 200560490130
+      },
+      "5": {
+        "D": 5,
+        "direct_replay": true,
+        "groups": 0,
+        "max_children": 0,
+        "middle_count": 0,
+        "n": 30
+      },
+      "7": {
+        "D": 14,
+        "direct_replay": true,
+        "groups": 0,
+        "max_children": 0,
+        "middle_count": 2,
+        "n": 210
+      }
+    }
+  }
+}

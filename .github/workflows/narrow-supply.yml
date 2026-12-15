@@ -1,0 +1,31 @@
+name: Narrow candidate owner supply
+on:
+  pull_request:
+    paths: ['research/narrow-supply/**', 'research/AcquisitionFixedPoint.lean', 'lean-toolchain', '.github/workflows/narrow-supply.yml']
+  push:
+    branches: [main]
+    paths: ['research/narrow-supply/**', 'research/AcquisitionFixedPoint.lean', 'lean-toolchain', '.github/workflows/narrow-supply.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kernel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "ELAN_TOOLCHAIN=$(cat lean-toolchain)" >> "$GITHUB_ENV"
+      - name: Exact-head kernel and arithmetic replay
+        run: |
+          set -o pipefail
+          git rev-parse HEAD
+          lean --version
+          bash research/narrow-supply/check.sh | tee narrow-supply.log

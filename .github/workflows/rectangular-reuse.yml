@@ -1,0 +1,55 @@
+name: Rectangular reuse finite kernel
+on:
+  push:
+    paths:
+      - 'research/RectangularReuse.lean'
+      - 'research/rectangular-reuse/**'
+      - '.github/workflows/rectangular-reuse.yml'
+  pull_request:
+    paths:
+      - 'research/RectangularReuse.lean'
+      - 'research/rectangular-reuse/**'
+      - '.github/workflows/rectangular-reuse.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Independent exact gcd replay
+        run: |
+          python3 research/rectangular-reuse/replay.py
+          python3 -O research/rectangular-reuse/replay.py
+      - name: Strict anchored Lean kernel and axiom gate
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          cd research
+          lean -DwarningAsError=true -o "$tmp/AcquisitionFixedPoint.olean" AcquisitionFixedPoint.lean
+          LEAN_PATH="$tmp" lean -DwarningAsError=true RectangularReuse.lean | tee "$tmp/audit.log"
+          python3 - "$tmp/audit.log" <<'PY'
+          import re,sys
+          from pathlib import Path
+          source=Path('RectangularReuse.lean').read_text()
+          assert not re.search(r'\b(sorry|admit|native_decide)\b',source)
+          log=Path(sys.argv[1]).read_text()
+          names=['first_offset_selected','rejected_by_one','first_hit_index','slot_incidence','rectangular_reuse','nonzero_column_injective']
+          for name in names:
+              full='Erdos460.RectangularReuse.'+name
+              m=re.search(r"'"+re.escape(full)+r"' depends on axioms:\s*\[([^\]]*)\]",log)
+              if m:
+                  assert {a.strip() for a in m[1].split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}, full
+              else:
+                  assert "'"+full+"' does not depend on any axioms" in log, full
+          PY

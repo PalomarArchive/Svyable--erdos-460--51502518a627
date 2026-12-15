@@ -1,0 +1,42 @@
+name: Joint lower+deep-rough adversary
+on:
+  push:
+    paths: ['research/JointAdversary.lean', 'research/check_joint_adversary.py', 'research/joint_scan.c', '.github/workflows/joint-adversary.yml', 'lean-toolchain', 'lake-manifest.json']
+  pull_request:
+    paths: ['research/JointAdversary.lean', 'research/check_joint_adversary.py', 'research/joint_scan.c', '.github/workflows/joint-adversary.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with: {persist-credentials: false}
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with: {build: false, test: false}
+      - name: Lean core and exact axiom inventory
+        run: |
+          set -euo pipefail
+          lake exe cache get $(awk '/^public import /{ print $3 }' research/JointAdversary.lean | sort -u)
+          lake env lean -DwarningAsError=true research/JointAdversary.lean | tee /tmp/joint-axioms.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text=Path('/tmp/joint-axioms.txt').read_text()
+          rows=re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]",text,re.S)
+          if len(rows)!=12: raise SystemExit(f'expected 12 axiom rows, got {len(rows)}')
+          for name,row in rows:
+              ax={x.strip() for x in row.replace('\n',' ').split(',') if x.strip()}
+              if ax-{'propext','Classical.choice','Quot.sound'}: raise SystemExit(f'{name}: {ax}')
+          src=Path('research/JointAdversary.lean').read_text()
+          if re.search(r'\b(sorry|native_decide)\b',src.replace('zero\n`sorry`','').replace('zero `sorry`','')):
+              raise SystemExit('forbidden escape in source')
+          PY
+      - name: Exact checker (normal and optimized) and C scan control
+        run: |
+          python3 research/check_joint_adversary.py
+          python3 -O research/check_joint_adversary.py
+          gcc -O2 -o /tmp/joint_scan research/joint_scan.c -lm
+          /tmp/joint_scan 30030 30030 | grep -q 'minJ=0.242814 n=30030'

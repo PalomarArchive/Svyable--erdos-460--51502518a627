@@ -1,0 +1,43 @@
+name: Prime capacity proof audit
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Independent exact-rational arithmetic
+        run: python3 scripts/prime_capacity_oracle.py
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - run: lake build PrimeCapacity
+      - name: Kernel adversarial and boundary tests
+        run: lake env lean PrimeCapacityTests.lean
+      - name: Audit exact transitive axioms
+        run: |
+          set -o pipefail
+          lake env lean PrimeCapacity.lean | tee capacity-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          expected = set(re.findall(r"^#print axioms (\S+)$", Path("PrimeCapacity.lean").read_text(), re.M))
+          assert len(expected) == 17
+          rows = re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", Path("capacity-audit.log").read_text())
+          assert len(rows) == len(expected)
+          assert {n for n, _ in rows} == expected
+          for n, a in rows:
+              assert {x.strip() for x in a.split(",") if x.strip()} <= {"propext", "Classical.choice", "Quot.sound"}, (n,a)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capacity-audit-${{ github.sha }}
+          path: capacity-audit.log
+          if-no-files-found: warn

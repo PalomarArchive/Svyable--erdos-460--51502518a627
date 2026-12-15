@@ -1,0 +1,11 @@
+'Erdos460Localization.strict_prefix_mertens' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460Localization.uniform_tail_of_certificates' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460Localization.divergence_localization_of_certificates' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos460Localization.weight_split' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460Localization.short_le_weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460Localization.primeBand_eq_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460Localization.cutoff_properties' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460Localization.primeBand_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460Localization.tendsto_iff_short_of_tail_bound' depends on axioms: [propext, Classical.choice, Quot.sound]

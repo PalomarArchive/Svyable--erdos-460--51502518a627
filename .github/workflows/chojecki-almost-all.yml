@@ -1,0 +1,38 @@
+name: Chojecki almost-all steering audit
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: chojecki-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Build Chojecki module
+        run: lake build ErdosAverageCertificates.Main.ChojeckiAlmostAll
+      - name: Audit standard axioms
+        run: |
+          set -o pipefail
+          lake env lean ChojeckiAudit.lean | tee chojecki-audit.log
+          python3 - <<'PY'
+          import re
+          text = open("chojecki-audit.log").read()
+          rows = re.findall(r"depends on axioms: \[([^\]]*)\]", text)
+          assert len(rows) + text.count("does not depend on any axioms") == 5, text
+          for row in rows:
+              assert {x.strip() for x in row.split(",")} <= {"propext", "Classical.choice", "Quot.sound"}, row
+          PY
+      - name: Finite controls
+        run: |
+          python3 research/check_chojecki.py
+          python3 -O research/check_chojecki.py
