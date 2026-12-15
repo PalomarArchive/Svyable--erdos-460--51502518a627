@@ -47,7 +47,7 @@ theorem units_card_le_gcdClass_mul {Q a : ℕ}
     exact h
   have hq : 0 < q := by
     by_contra hn
-    have he : q = 0 := Nat.eq_zero_of_not_pos hn
+    have he : q = 0 := le_antisymm (Nat.le_of_not_gt hn) (Nat.zero_le q)
     rw [he,mul_zero] at hQeq
     omega
   have hqdiv : q ∣ Q := ⟨a,by rw [mul_comm]; exact hQeq.symm⟩

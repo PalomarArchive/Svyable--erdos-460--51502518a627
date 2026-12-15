@@ -91,7 +91,9 @@ theorem band_exists (p : ℕ) : ∃ k : ℕ, p < bandBase (k+1) := by
 noncomputable def bandLevel (p : ℕ) : ℕ := Nat.find (band_exists p)
 
 theorem bandLevel_upper (p : ℕ) : p < bandBase (bandLevel p+1) :=
-  Nat.find_spec (band_exists p)
+  by
+    unfold bandLevel
+    exact Nat.find_spec (band_exists p)
 
 theorem bandLevel_lower {p : ℕ} (hp : 2 ≤ p) : bandBase (bandLevel p) ≤ p := by
   by_cases h0 : bandLevel p = 0
@@ -99,12 +101,14 @@ theorem bandLevel_lower {p : ℕ} (hp : 2 ≤ p) : bandBase (bandLevel p) ≤ p 
   · let k := bandLevel p-1
     have hk : k < bandLevel p := by dsimp [k]; omega
     have he : k+1 = bandLevel p := by dsimp [k]; omega
-    have hnot : ¬ p < bandBase (k+1) := Nat.find_min (band_exists p) hk
+    have hk' : k < Nat.find (band_exists p) := by simpa only [bandLevel] using hk
+    have hnot : ¬ p < bandBase (k+1) := Nat.find_min (band_exists p) hk'
     rw [he] at hnot
     omega
 
 theorem bandLevel_le {p N : ℕ} (hp : p ≤ N) : bandLevel p ≤ N := by
   have h := bandBase_growth (N+1)
+  unfold bandLevel
   exact Nat.find_min' (band_exists p) (show p < bandBase (N+1) by omega)
 
 /-- Cutoff p * 4^k, expressed with natural powers of two. -/
