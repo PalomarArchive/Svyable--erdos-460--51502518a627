@@ -168,7 +168,7 @@ theorem integer_joint_correlation_bound (Q : Finset ℕ)
         (∏ q ∈ Q.filter (fun q => q ∣ e-d), (1+1/((q:ℝ)-1))) := by
   rw [residueEvent_card Q hp _ (joint_subset_assignments Q d e A B),
       ← card_assignments_eq_modulus Q]
-  exact normalized_joint_le Q (fun q hq => (hp q hq).two_le) hde A B
+  exact normalized_joint_le Q (fun q hq => (hp q hq).two_le) d e hde A B
 
 /-- The existing weighted off-diagonal theorem, transported to
 actual integer representatives. No independence assumption is added. -/
@@ -280,18 +280,18 @@ theorem integer_event_discrepancy (Q : Finset ℕ)
     exact h
   have hcr : (E.card:ℝ) ≤ M := by exact_mod_cast hc
   have hfrac0 : 0 ≤ (E.card:ℝ)/(M:ℝ) := div_nonneg (by positivity) hMr.le
-  have hfrac1 : (E.card:ℝ)/(M:ℝ) ≤ 1 := (div_le_iff₀ hMr).2 (by simpa using hcr)
+  have hfrac1 : (E.card:ℝ)/(M:ℝ) ≤ 1 := (div_le_iff₀ hMr).2 (by rw [one_mul]; exact hcr)
   have hsmall0 : 0 ≤ (r:ℝ)*(E.card:ℝ)/(M:ℝ) := by
     rw [mul_div_assoc]
     exact mul_nonneg (by positivity) hfrac0
   have hsmall1 : (r:ℝ)*(E.card:ℝ)/(M:ℝ) ≤ (r:ℝ) := by
     rw [mul_div_assoc]
-    simpa using mul_le_mul_of_nonneg_left hfrac1 (Nat.cast_nonneg r)
+    simpa only [mul_one] using mul_le_mul_of_nonneg_left hfrac1 (Nat.cast_nonneg r)
   have hN : (N:ℝ) = (k:ℝ)*(M:ℝ)+(r:ℝ) := by exact_mod_cast hsplit
   have hcalc : (N:ℝ)*(E.card:ℝ)/(M:ℝ) =
       (k:ℝ)*(E.card:ℝ)+(r:ℝ)*(E.card:ℝ)/(M:ℝ) := by
-    rw [hN]
-    field_simp [ne_of_gt hMr] <;> ring
+    rw [hN, add_mul, add_div, mul_right_comm (k:ℝ) (M:ℝ) (E.card:ℝ),
+      mul_div_cancel_right₀ _ hMr.ne']
   change |(∑ n ∈ Finset.range N, f n) -
       (N:ℝ)*(E.card:ℝ)/(M:ℝ)| ≤ (M:ℝ)
   rw [he,hcalc]
