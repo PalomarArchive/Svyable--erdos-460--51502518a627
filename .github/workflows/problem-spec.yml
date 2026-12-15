@@ -1,0 +1,39 @@
+name: Exact problem specification audit
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - run: lake build ProblemSpec
+      - name: Audit exact transitive axioms
+        run: |
+          set -o pipefail
+          lake env lean ProblemSpec.lean | tee spec-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          expected = set(re.findall(r"^#print axioms (\S+)$", Path("ProblemSpec.lean").read_text(), re.M))
+          assert len(expected) == 7
+          rows = re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", Path("spec-audit.log").read_text())
+          assert len(rows) == len(expected)
+          assert {n for n, _ in rows} == expected
+          for n, a in rows:
+              assert {x.strip() for x in a.split(",") if x.strip()} <= {"propext", "Classical.choice", "Quot.sound"}, (n,a)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: problem-spec-audit-${{ github.sha }}
+          path: spec-audit.log
+          if-no-files-found: warn
