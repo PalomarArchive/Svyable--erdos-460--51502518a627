@@ -1,0 +1,38 @@
+name: Strict middle owner histogram
+on:
+  pull_request:
+    paths: ['research/owner_hist.cpp', 'research/check_owner_hist.py', 'research/MiddleOwnerCore.lean', 'research/MiddleOwnerHistogram.md', '.github/workflows/middle-owner-hist.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: First-principles core and axiom audit
+        run: |
+          set -eo pipefail
+          git rev-parse HEAD
+          lean --version
+          lean -DwarningAsError=true research/MiddleOwnerCore.lean | tee owner-audit.log
+          python3 - <<'PY'
+          import re
+          s=open('owner-audit.log').read()
+          for t in ['owner_bracket','bin_lower','forced_minimum','delay_lower']:
+              m=re.search(r"'Erdos460MiddleOwner\."+t+r"' depends on axioms:\s*\[([^\]]*)\]",s)
+              assert m and {a.strip() for a in m[1].split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}, s
+          PY
+      - name: Full strict histogram and controls
+        run: |
+          set -eo pipefail
+          g++ -O3 -std=c++17 research/owner_hist.cpp -o /tmp/owner_hist
+          /tmp/owner_hist 47 > /tmp/owner_hist.csv
+          python3 research/check_owner_hist.py /tmp/owner_hist.csv
+          python3 -O research/check_owner_hist.py /tmp/owner_hist.csv

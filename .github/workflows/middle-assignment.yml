@@ -1,0 +1,40 @@
+name: Middle assignment exact replay
+on:
+  pull_request:
+    paths: ['research/check_optimal_assignment.py', 'research/MiddleAssignmentCore.lean', 'research/MiddleAssignment.md', '.github/workflows/middle-assignment.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Exact head, kernel and axiom audit
+        run: |
+          set -eo pipefail
+          git rev-parse HEAD
+          lean --version
+          lean -DwarningAsError=true research/MiddleAssignmentCore.lean | tee assignment-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source=Path('research/MiddleAssignmentCore.lean').read_text()
+          if re.search(r'\b(sorry|admit|native_decide)\b',source):
+              raise SystemExit('prohibited proof escape')
+          s=Path('assignment-audit.log').read_text()
+          for t in ['singleton_forced','pair_forced','smaller_load_larger_cap','pair_floor','redundant_strict']:
+              m=re.search(r"'MiddleAssignment\."+t+r"' depends on axioms:\s*\[([^\]]*)\]",s)
+              if not m or not {a.strip() for a in m[1].split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}:
+                  raise SystemExit('axiom check failed: '+t+' '+s)
+          PY
+      - name: Full finite trace and controls
+        run: |
+          python3 research/check_optimal_assignment.py
+          python3 -O research/check_optimal_assignment.py
