@@ -49,6 +49,10 @@ name = "ProgressionChallenge"
 roots = ["ProgressionChallenge"]
 
 [[lean_lib]]
+name = "CRTTransport"
+roots = ["CRTTransport"]
+
+[[lean_lib]]
 name = "SieveMoments"
 roots = ["SieveMoments"]
 

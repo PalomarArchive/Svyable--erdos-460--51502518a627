@@ -1,0 +1,53 @@
+name: Integer CRT transport audit
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source revision
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+      - name: Exact rational oracle
+        run: python3 scripts/crt_transport_oracle.py
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Build transport
+        run: lake build CRTTransport
+      - name: Kernel regression tests
+        run: lake env lean -DwarningAsError=true CRTTransportTests.lean
+      - name: Audit every theorem
+        run: |
+          set -o pipefail
+          lake env lean -DwarningAsError=true CRTTransport.lean | tee crt-audit.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path("CRTTransport.lean").read_text()
+          names = set(re.findall(r"^#print axioms (\S+)$", source, re.M))
+          assert len(names) == 15, names
+          s = Path("crt-audit.log").read_text()
+          rows = re.findall(r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)", s)
+          assert len(rows) == len(names), s
+          assert {n for n, _ in rows} == names, s
+          for n, axioms in rows:
+              assert {a.strip() for a in axioms.split(",") if a.strip()} <= {"propext", "Classical.choice", "Quot.sound"}, (n, axioms)
+          PY
+      - name: Preserve exact-head audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: crt-transport-audit-${{ github.event.pull_request.head.sha || github.sha }}
+          path: crt-audit.log
+          if-no-files-found: warn
