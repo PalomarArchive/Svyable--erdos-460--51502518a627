@@ -1,0 +1,34 @@
+LOCAL EXACT-SOURCE VERIFICATION — recovered execution environment
+Lean 4.36.0, x86_64-unknown-linux-gnu
+Lean compiler commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9
+Strict compile: -j1 -DwarningAsError=true; exit code 0
+Imports compiled from source with the same strict flags; exit codes 0
+Source guard PASS; all 10 exact named target audits present and standard-only
+
+Git source blobs:
+AcquisitionFixedPoint.lean 8f72fe48981c6466fd41659726ad9fea33f56ea1
+SeedRetirement.lean 9d75bc4bc9282acefff5fa243ea87c29263f85be
+EarlyOwnerRetirement.lean a45246f681ddc5f9a6bc5ff7725ebbba5b78a462
+check_early_owner_retirement.py 1b462226be7eb0a5c63474bbec7530da52e2a4dc
+
+'Erdos460.EarlyOwnerRetirement.shifted_owner_hit_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.EarlyOwnerRetirement.ledger_owner_hit_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.EarlyOwnerRetirement.shifted_owner_mass_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.EarlyOwnerRetirement.owner_label_family_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.EarlyOwnerRetirement.early_card_le_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.EarlyOwnerRetirement.earlySupport_cost_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.EarlyOwnerRetirement.early_owner_mass_le_full_cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.EarlyOwnerRetirement.shifted_control' depends on axioms: [propext]
+'Erdos460.EarlyOwnerRetirement.chronology_is_required' depends on axioms: [propext]
+'Erdos460.EarlyOwnerRetirement.rational_row_control' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+python3 check_early_owner_retirement.py: exit code 0
+PASS early_owner_budgets=28997, rational_label_caps=10157, shifted_fibres=41484, target_rows=20237
+PASS strict chronology, shared-row reciprocal weights, empty prefix, n=6 convention switch
+python3 -O check_early_owner_retirement.py: exit code 0
+PASS early_owner_budgets=28997, rational_label_caps=10157, shifted_fibres=41484, target_rows=20237
+PASS strict chronology, shared-row reciprocal weights, empty prefix, n=6 convention switch
+
+Scope: standalone finite module and its exact imports, not a full Lake build.
+The analytic early-owner retirement and fractional-rounding application remain
+written conditional mathematics. Remote exact-head CI is a separate receipt.

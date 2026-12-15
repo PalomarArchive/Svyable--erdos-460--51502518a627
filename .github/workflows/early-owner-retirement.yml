@@ -1,0 +1,32 @@
+name: Early-owner rational retirement
+on:
+  pull_request:
+    paths:
+      - 'research/EarlyOwnerRetirement.lean'
+      - 'research/EarlyOwnerRetirement.md'
+      - 'research/AcquisitionFixedPoint.lean'
+      - 'research/SeedRetirement.lean'
+      - 'research/check_early_owner_retirement.py'
+      - 'research/check-early-owner-retirement.sh'
+      - '.github/workflows/early-owner-retirement.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Exact-head rational core and independent replay
+        run: bash research/check-early-owner-retirement.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: early-owner-evidence
+          path: early-owner-evidence
