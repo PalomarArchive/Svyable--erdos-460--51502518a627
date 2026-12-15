@@ -1,0 +1,36 @@
+name: Owner overlap Lean audit
+on:
+  pull_request:
+    paths:
+      - 'research/owner-overlap/**'
+      - '.github/workflows/owner-overlap.yml'
+      - 'lean-toolchain'
+  push:
+    paths:
+      - 'research/owner-overlap/**'
+      - '.github/workflows/owner-overlap.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "ELAN_TOOLCHAIN=$(cat lean-toolchain)" >> "$GITHUB_ENV"
+      - name: Audit exact proof and overlap accounting
+        run: |
+          set -o pipefail
+          python3 research/owner-overlap/check-owner-overlap.py --lean | tee owner-overlap.log
+          python3 -O research/owner-overlap/check-owner-overlap.py | tee -a owner-overlap.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: owner-overlap-${{ github.sha }}
+          path: owner-overlap.log

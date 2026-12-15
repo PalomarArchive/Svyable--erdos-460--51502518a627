@@ -1,0 +1,40 @@
+name: Backward cofactor grid audit
+on:
+  push:
+    paths:
+      - 'research/backward-cofactor/**'
+      - '.github/workflows/backward-cofactor.yml'
+      - 'Finite.lean'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+  pull_request:
+    paths:
+      - 'research/backward-cofactor/**'
+      - '.github/workflows/backward-cofactor.yml'
+      - 'Finite.lean'
+      - 'lean-toolchain'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Build the exact existing finite model
+        run: lake build Finite
+      - name: New proofs and axiom audit
+        run: |
+          set -euo pipefail
+          lake env lean -DwarningAsError=true research/backward-cofactor/BackwardCofactor.lean | tee audit.log
+          python3 research/backward-cofactor/audit.py audit.log
+      - name: Independent strict scan replay
+        run: |
+          python3 research/backward-cofactor/replay.py
+          python3 -O research/backward-cofactor/replay.py

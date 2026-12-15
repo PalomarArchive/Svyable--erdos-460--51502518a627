@@ -1,0 +1,71 @@
+'Erdos460.Acquisition.OwnerCount.abel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.no_owner_unit' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.prefix_filter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.ledgerCost_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.ownerCost_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.ledger_abel' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.recip_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.count_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.boundary_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.integral_sandwich' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.integral_divergence_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+OwnerCountIntegral.lean:325:9: error: unsolved goals
+case zero
+n : Nat
+tau : Nat → Nat
+⊢ 0 = Rat.ofInt 0
+OwnerCountIntegral.lean:335:4: error: unsolved goals
+case pos
+n : Nat
+tau : Nat → Nat
+t : Nat
+ih :
+  count n tau t =
+    asRat (List.filter (fun d => decide (0 < d ∧ d < n ∧ ∃ p, Prime p ∧ tau p = d)) (List.range (t + 1))).length
+hcast : ∀ (a b : Nat), asRat (a + b) = asRat a + asRat b
+h : 0 < t + 1 ∧ t + 1 < n ∧ ∃ p, Prime p ∧ tau p = t + 1
+⊢ Rat.ofInt
+        ↑(List.filter (fun d => decide (0 < d) && (decide (d < n) && decide (∃ p, Prime p ∧ tau p = d)))
+              (List.range (t + 1))).length +
+      1 =
+    Rat.ofInt
+        ↑(List.filter (fun d => decide (0 < d) && (decide (d < n) && decide (∃ p, Prime p ∧ tau p = d)))
+              (List.range (t + 1))).length +
+      Rat.ofInt 1
+OwnerCountIntegral.lean:336:4: error: unsolved goals
+case neg
+n : Nat
+tau : Nat → Nat
+t : Nat
+ih :
+  count n tau t =
+    asRat (List.filter (fun d => decide (0 < d ∧ d < n ∧ ∃ p, Prime p ∧ tau p = d)) (List.range (t + 1))).length
+hcast : ∀ (a b : Nat), asRat (a + b) = asRat a + asRat b
+h : ¬(0 < t + 1 ∧ t + 1 < n ∧ ∃ p, Prime p ∧ tau p = t + 1)
+⊢ (Rat.ofInt
+        ↑(List.filter (fun d => decide (0 < d) && (decide (d < n) && decide (∃ p, Prime p ∧ tau p = d)))
+              (List.range (t + 1))).length +
+      if t + 1 < n ∧ ∃ p, Prime p ∧ tau p = t + 1 then 1 else 0) =
+    Rat.ofInt
+        ↑(List.filter (fun d => decide (0 < d) && (decide (d < n) && decide (∃ p, Prime p ∧ tau p = d)))
+              (List.range (t + 1))).length +
+      Rat.ofInt
+        ↑(List.filter (fun d => decide (0 < d) && (decide (d < n) && decide (∃ p, Prime p ∧ tau p = d))) [t + 1]).length
+OwnerCountIntegral.lean:336:21: error: This simp argument is unused:
+  h
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ownerHit, asRat, Rat.add_zero]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+OwnerCountIntegral.lean:336:29: error: This simp argument is unused:
+  Rat.add_zero
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [ownerHit, h, asRat]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Erdos460.Acquisition.OwnerCount.count_card' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.flux_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.full_explicit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.original_integral_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

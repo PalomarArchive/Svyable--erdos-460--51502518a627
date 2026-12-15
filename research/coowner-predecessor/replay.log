@@ -1,0 +1,7 @@
+'Erdos460.Acquisition.coowner_predecessor_separation' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.eligible_delayed_large_blocker' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.close_rows_no_shared_large_prime' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.distinct_prime_product_dvd' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.close_delayed_rows_owner_separation' depends on axioms: [propext, Quot.sound]
+PASS: five declarations, standard axioms only
+PASS: 457 close delayed-row pairs; 18 shared-blocker-owner cases; 0 eligible coowner k=2 cases

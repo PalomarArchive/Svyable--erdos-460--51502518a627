@@ -1,0 +1,28 @@
+name: Single-owner delayed-prime CRT wall
+on:
+  push:
+    paths:
+      - 'research/single-owner-delay/**'
+      - '.github/workflows/single-owner-delay.yml'
+  pull_request:
+    paths:
+      - 'research/single-owner-delay/**'
+      - '.github/workflows/single-owner-delay.yml'
+permissions:
+  contents: read
+jobs:
+  exact-greedy-ctr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Pin head and exact replay, normal/optimized
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          python3 research/single-owner-delay/check.py
+          python3 -O research/single-owner-delay/check.py
+          python3 research/single-owner-delay/check_half_rough.py
+          python3 -O research/single-owner-delay/check_half_rough.py

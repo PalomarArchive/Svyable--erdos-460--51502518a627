@@ -1,0 +1,49 @@
+name: Deadline envelope no-go audit
+on:
+  pull_request:
+    paths:
+      - 'DeadlineWall.lean'
+      - 'Finite.lean'
+      - 'lakefile.toml'
+      - 'lake-manifest.json'
+      - 'lean-toolchain'
+      - '.github/workflows/deadline-wall.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Verify exact source revision
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+      - run: lake exe cache get
+      - name: Exact theorem audit
+        run: |
+          set -o pipefail
+          lake build DeadlineWall
+          lake env lean -DwarningAsError=true DeadlineWall.lean | tee axioms.txt
+          python3 - <<'PY'
+          import pathlib,re
+          src=pathlib.Path("DeadlineWall.lean").read_text()
+          assert not re.search(r'\b(sorry|admit|native_decide|axiom)\b',src)
+          s=pathlib.Path("axioms.txt").read_text()
+          for short in ("deadline_sum_le_envelope","prefix_envelope_le","composite_power_budget","envelope_mean","envelope_bounded_subsequence","no_deadline_only_divergence","no_pure_witness_family_divergence"):
+              name="Erdos460.DeadlineWall."+short
+              m=re.search(re.escape("'"+name+"'")+r" depends on axioms: \[([^\]]*)\]",s)
+              if m: actual={a.strip() for a in m.group(1).split(",") if a.strip()}
+              elif "'"+name+"' does not depend on any axioms" in s: actual=set()
+              else: raise SystemExit("Missing axiom output: "+name)
+              assert actual <= {"propext","Classical.choice","Quot.sound"}, (name,actual)
+              print(name,sorted(actual))
+          PY
