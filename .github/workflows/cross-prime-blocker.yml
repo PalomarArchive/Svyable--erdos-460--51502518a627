@@ -1,0 +1,25 @@
+name: Cross-prime blocker capacity
+on:
+  push:
+    paths:
+      - 'research/cross-prime-blocker/**'
+      - '.github/workflows/cross-prime-blocker.yml'
+  pull_request:
+    paths:
+      - 'research/cross-prime-blocker/**'
+      - '.github/workflows/cross-prime-blocker.yml'
+permissions:
+  contents: read
+jobs:
+  exact-finite:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Exact normal and optimized regressions
+        run: |
+          set -euo pipefail
+          python3 research/cross-prime-blocker/check.py
+          python3 -O research/cross-prime-blocker/check.py

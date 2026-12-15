@@ -1,0 +1,27 @@
+research/AcquisitionFixedPoint.lean:167:43: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 0
+  b ≥ 0
+  b - c ≤ -1
+where
+ b := ↑a
+ c := ↑n
+research/AcquisitionFixedPoint.lean:255:32: error: unsolved goals
+n p : Nat
+tau : Nat → Nat
+h : Schedule n tau
+hp : Prime p
+hpn : p ≤ n
+hd : n - p < n
+ht : ¬tau p ≤ n - p
+hf : Fresh n tau (n - p)
+⊢ p ∣ p
+'Erdos460.Acquisition.prime_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.coprime_iff_no_common_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.greedy_iff_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.greedy_to_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.schedule_to_greedy' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.schedule_exists_unique' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.prime_deadline' depends on axioms: [propext, sorryAx, Quot.sound]
+'Erdos460.Acquisition.anchor_owner' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.unit_mark_selected' depends on axioms: [propext, Quot.sound]

@@ -65,5 +65,41 @@ name = "ConsolidatedSieve"
 roots = ["ConsolidatedSieve"]
 
 [[lean_lib]]
+name = "ElementaryDyadic"
+roots = ["ElementaryDyadic"]
+
+[[lean_lib]]
+name = "ElementaryCoprime"
+roots = ["ElementaryCoprime"]
+
+[[lean_lib]]
+name = "ElementaryTail"
+roots = ["ElementaryTail"]
+
+[[lean_lib]]
+name = "ElementaryMean"
+roots = ["ElementaryMean"]
+
+[[lean_lib]]
+name = "OffsetTransport"
+roots = ["OffsetTransport"]
+
+[[lean_lib]]
+name = "ProblemSpec"
+roots = ["ProblemSpec"]
+
+[[lean_lib]]
+name = "ElementaryCharge"
+roots = ["ElementaryCharge"]
+
+[[lean_lib]]
+name = "PrimeCapacity"
+roots = ["PrimeCapacity"]
+
+[[lean_lib]]
+name = "ActivatedMoments"
+roots = ["ActivatedMoments"]
+
+[[lean_lib]]
 name = "GreedyScan"
 roots = ["GreedyScan"]

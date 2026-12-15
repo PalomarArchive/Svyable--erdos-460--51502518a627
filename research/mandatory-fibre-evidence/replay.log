@@ -1,0 +1,6 @@
+a 11 K 6 D 421 n_bits 566 a*H 2.0338138577827216 selected_prefix 13
+  explicit pairs [(23, 103), (29, 127), (31, 73), (37, 307), (41, 421), (43, 97)]
+a 31 K 12 D 887 n_bits 1240 a*H 4.21412624045747 selected_prefix 14
+a 101 K 33 D 7459 n_bits 10561 a*H 11.335857925072693 selected_prefix 35
+a 257 K 75 D 72229 n_bits 103796 a*H 26.048723179382613 selected_prefix 78
+mandatory distinct rows 126

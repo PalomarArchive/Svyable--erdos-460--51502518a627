@@ -1,0 +1,29 @@
+research/RoughFactorRank.lean:109:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  g ≥ 0
+  f ≥ 0
+  e ≥ 0
+  e - f ≥ 1
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  a ≥ 0
+where
+ a := ↑(psum (fun i => psum (F i) (n - i)) n)
+ b := ↑(psum (fun i => psum (F i) (n - i) + F i (n - i)) n)
+ c := ↑(psum (fun j => F (n - j) j) (n + 1))
+ d := ↑(psum (fun i => F i (n - i)) n)
+ e := ↑(F n 0)
+ f := ↑(F n (n - n))
+ g := ↑n
+'Erdos460.Acquisition.FactorRank.triangle' depends on axioms: [sorryAx]
+'Erdos460.Acquisition.FactorRank.rank_mean_transpose' depends on axioms: [propext,
+ sorryAx,
+ Classical.choice,
+ Quot.sound]
+'Erdos460.Acquisition.FactorRank.leastPrime_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rank_mark_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rank_mean_budget' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rough_rank_height' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rough_high_rank_small_offset' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.FactorRank.rough_is_fresh' depends on axioms: [propext, Quot.sound]

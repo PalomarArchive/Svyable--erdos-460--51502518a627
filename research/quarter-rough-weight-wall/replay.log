@@ -1,0 +1,21 @@
+'Erdos460.Acquisition.QuarterWeightWall.row_blocked_by_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.QuarterWeightWall.oddPrimeTail_unbounded' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos460.Acquisition.QuarterWeightWall.quarter_rejected_lower' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos460.Acquisition.QuarterWeightWall.unbounded_quarter_rejected_bounded_prefix' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos460.Acquisition.QuarterWeightWall.geometric_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.QuarterWeightWall.shifted_wheel_prefix_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Erdos460.Acquisition.QuarterWeightWall.oddProduct_odd' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.QuarterWeightWall.oddProduct_dvd' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.QuarterWeightWall.oddWheel_exists' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.QuarterWeightWall.selected_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.QuarterWeightWall.odd_wheel_dvd_iff' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.QuarterWeightWall.selected_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.QuarterWeightWall.rejected_prime_row' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,12 @@
+'Erdos460.ReuseCapacity.prime_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ReuseCapacity.prime_coprime_of_not_dvd' depends on axioms: [propext, Quot.sound]
+'Erdos460.ReuseCapacity.prime_not_dvd_of_coprime' depends on axioms: [propext, Quot.sound]
+'Erdos460.ReuseCapacity.future_owner_by_deadline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ReuseCapacity.live_prime_iff_future' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ReuseCapacity.exhaustion_iff_no_future' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ReuseCapacity.strip_remove_reserved' depends on axioms: [propext, Quot.sound]
+'Erdos460.ReuseCapacity.live_eq_residual' depends on axioms: [propext, Quot.sound]
+'Erdos460.ReuseCapacity.live_owner_independent' depends on axioms: [propext, Quot.sound]
+'Erdos460.ReuseCapacity.residual_prime_iff_future' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ReuseCapacity.residual_controls' does not depend on any axioms
+'Erdos460.ReuseCapacity.adjacent_rejection_control' depends on axioms: [propext, Quot.sound]

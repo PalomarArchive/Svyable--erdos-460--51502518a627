@@ -1,0 +1,49 @@
+name: Owner excess sieve core replay
+on:
+  pull_request:
+    paths:
+      - 'research/OwnerExcessSieveCore.lean'
+      - 'research/OwnerExcessSieve.md'
+      - 'research/check_owner_excess_sieve.py'
+      - 'research/OwnerHistogram.md'
+      - 'research/check_excess_histogram.py'
+      - '.github/workflows/owner-excess-sieve.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+          test: false
+      - name: Check core-only Lean on the repository pin
+        run: |
+          set -euo pipefail
+          lean --version
+          lean -DwarningAsError=true research/OwnerExcessSieveCore.lean | tee axioms.txt
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("axioms.txt").read_text()
+          rows = re.findall(r"depends on axioms: \[([^\]]*)\]", text)
+          assert len(rows) + text.count("does not depend on any axioms") == 17, text
+          for row in rows:
+              assert {x.strip() for x in row.split(",") if x.strip()} <= {"propext", "Classical.choice", "Quot.sound"}, row
+          src = Path("research/OwnerExcessSieveCore.lean").read_text()
+          assert "sorry" not in src.replace("zero sorry", ""), "sorry in source"
+          print("axioms OK")
+          PY
+      - name: Replay exact controls (normal and optimized Python)
+        run: |
+          python3 research/check_owner_excess_sieve.py
+          python3 -O research/check_owner_excess_sieve.py
+          python3 research/check_excess_histogram.py
+          python3 -O research/check_excess_histogram.py

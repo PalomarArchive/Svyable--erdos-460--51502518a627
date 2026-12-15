@@ -1,0 +1,30 @@
+name: Clipped prime mass audit
+on:
+  pull_request:
+    paths:
+      - 'research/clipped-mass/**'
+      - '.github/workflows/clipped-mass.yml'
+  push:
+    paths:
+      - 'research/clipped-mass/**'
+      - '.github/workflows/clipped-mass.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "ELAN_TOOLCHAIN=$(cat lean-toolchain)" >> "$GITHUB_ENV"
+      - name: Check Lean and replay the clipped mass
+        run: |
+          set -euo pipefail
+          python3 research/clipped-mass/check_clipped.py --lean --full
+          python3 -O research/clipped-mass/check_clipped.py

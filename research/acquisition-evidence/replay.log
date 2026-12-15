@@ -1,0 +1,4 @@
+anchors 501 delayed occurrence checks 35101 exhaustive assignments 656028
+remove incidence n 3 tau {2: 0, 3: 0} flags (False, True, True)
+remove synchrony n 6 tau {2: 0, 3: 3, 5: 1} flags (True, False, True)
+remove coverage n 2 tau {2: 2} flags (True, True, False)

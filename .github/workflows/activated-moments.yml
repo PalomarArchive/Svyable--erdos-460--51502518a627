@@ -1,0 +1,53 @@
+name: Activated moment certification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Build proof dependency chain
+        run: lake build ActivatedMoments
+      - name: Check transitive axioms and regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake env lean ActivatedMoments.lean | tee activated-audit.log
+          lake env lean ActivatedMomentTests.lean | tee activated-tests.log
+          python3 - <<'PY'
+          import pathlib, re
+          s = pathlib.Path("activated-audit.log").read_text()
+          names = {
+              "allowed_single_subset", "event_subset", "allowed_inter",
+              "joint_eq_inter", "filter_event", "filter_pair",
+              "normalized_event", "diagonal_count", "sum_survivorWeight",
+              "sum_survivorWeight_sq", "normalized_first_moment",
+              "normalized_diagonal",
+          }
+          expected = {"Erdos460.ActivatedMoments." + n for n in names}
+          pattern = r"'([^']+)' (?:depends on axioms: \[([^\]]*)\]|does not depend on any axioms)"
+          rows = re.findall(pattern, s)
+          assert len(rows) == len(expected), s
+          assert {name for name, _ in rows} == expected, s
+          for name, axioms in rows:
+              actual = {x.strip() for x in axioms.split(",") if x.strip()}
+              assert actual <= {"propext", "Classical.choice", "Quot.sound"}, (name, actual)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: activated-moment-lean-logs
+          path: |
+            activated-audit.log
+            activated-tests.log

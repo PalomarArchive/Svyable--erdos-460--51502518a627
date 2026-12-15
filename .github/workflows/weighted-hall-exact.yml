@@ -1,0 +1,39 @@
+name: Weighted Hall exact cut audit
+on:
+  push:
+    branches: ['research/460-exact-weighted-hall-20261212']
+  pull_request:
+    paths:
+      - 'research/weighted-hall/**'
+      - '.github/workflows/weighted-hall-exact.yml'
+      - 'research/AcquisitionFixedPoint.lean'
+      - 'lean-toolchain'
+      - 'lake-manifest.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: weighted-hall-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Compile exact source and run independent replays
+        env:
+          ERDOS460_AUDIT_DIR: ${{ runner.temp }}/weighted-hall-evidence
+        run: bash research/weighted-hall/check.sh
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weighted-hall-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/weighted-hall-evidence

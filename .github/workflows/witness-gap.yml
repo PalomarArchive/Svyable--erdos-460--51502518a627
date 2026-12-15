@@ -1,0 +1,31 @@
+name: Witness-gap incidence audit
+on:
+  push:
+    paths:
+      - 'research/witness-gap/**'
+      - 'research/delay-ownership/DelayOwnership.lean'
+      - '.github/workflows/witness-gap.yml'
+  pull_request:
+    paths:
+      - 'research/witness-gap/**'
+      - 'research/delay-ownership/DelayOwnership.lean'
+      - '.github/workflows/witness-gap.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "ELAN_TOOLCHAIN=$(cat lean-toolchain)" >> "$GITHUB_ENV"
+      - name: Verify Lean and exact support census
+        run: |
+          set -euo pipefail
+          python3 research/witness-gap/check_support.py --lean --full | tee witness-gap.log
+          python3 -O research/witness-gap/check_support.py | tee -a witness-gap.log
