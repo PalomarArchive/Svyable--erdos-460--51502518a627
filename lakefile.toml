@@ -107,3 +107,11 @@ roots = ["ElementaryCharge"]
 [[lean_lib]]
 name = "PrimeCapacity"
 roots = ["PrimeCapacity"]
+
+[[lean_lib]]
+name = "ActivatedMoments"
+roots = ["ActivatedMoments"]
+
+[[lean_lib]]
+name = "GreedyScan"
+roots = ["GreedyScan"]

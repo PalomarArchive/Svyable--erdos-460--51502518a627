@@ -4,7 +4,7 @@
 
 ## Mathematical statement and proof
 
-Fix n. In translated coordinates m=n-a, the finite greedy set A consists of pairwise coprime elements of [1,n). Scan m from n-1 down to 1, adding each element coprime to the previously selected ones; in the database convention require coprimality with n as well. This is equivalent to scanning offsets upward from 1. The Boolean includeZero selects the convention. The predicate Greedy expresses both acceptance and pairwise admissibility, without involving the irrelevant tail a>=n. A finite scan exists for each n. The new `greedy_exists` proof candidate establishes nonvacuity by finite descending induction, independently of the analytic estimates. Formal uniqueness and direct infinite-sequence-to-finset transport remain separate audit targets.
+Fix n. In translated coordinates m=n-a, the finite greedy set A consists of pairwise coprime elements of [1,n). Scan m from n-1 down to 1, adding each element coprime to the previously selected ones; in the database convention require coprimality with n as well. This is equivalent to scanning offsets upward from 1. The Boolean includeZero selects the convention. The predicate Greedy expresses both acceptance and pairwise admissibility, without involving the irrelevant tail a>=n. A finite scan exists for each n. `Finite.lean` gives `greedy_exists_unique` for the finite rule. `OffsetTransport.lean` connects the infinite offset rule to finite prefixes via `offsetPrefix_greedy` and `greedy_eq_canonicalPrefix`.
 
 Let R(n) be all m in [1,n) with no prime divisor <=n-m. Every m in R(n) is forced: if m<b<=n and a prime p divides both m and b, then p divides b-m, so p<=b-m<=n-m, a contradiction. This also handles the optional initial n. The translate 1 is always rough.
 
@@ -57,3 +57,7 @@ See [complete written argument and prior art](research/ElementaryProper.md). The
 ## Independent sieve-counting library
 
 `SieveCounts.lean` isolates exact one-offset and two-offset product-space cardinalities, the local pair-correlation factors, and a telescoping bound. Separate `Finite sieve count audit` CI checks it independently of the greedy proof. CRT transport, divisor expansion and global density remain unformalized; no verification claim before CI.
+
+## Executable greedy scan and exact reservation bridge
+
+`GreedyScan.lean` adds a computable descending scan, a universal prefix invariant, terminal agreement with the finite greedy specification, uniqueness of the proper translate consuming each nonreserved prime, the sharper lower bound 1/(n-p) from any such prime p<n, and the exact real-valued zero/reservation equivalence. These are unconditional finite theorem candidates; the new `Greedy scan proof and QA` workflow builds them, runs kernel-reduced boundary tests and audits their transitive axioms. Certification requires a passing run at the exact submitted head. No claim about the infinite-sequence transport, limiting law or full divergence follows from these finite results.
