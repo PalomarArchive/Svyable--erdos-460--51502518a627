@@ -61,6 +61,10 @@ name = "WeightedDivisorBudget"
 roots = ["WeightedDivisorBudget"]
 
 [[lean_lib]]
+name = "DeadlineWall"
+roots = ["DeadlineWall"]
+
+[[lean_lib]]
 name = "UnequalCutoff"
 roots = ["UnequalCutoff"]
 
