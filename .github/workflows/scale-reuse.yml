@@ -1,7 +1,7 @@
 name: Multiscale blocker reuse
 on:
   push:
-    branches: [main, 'research/460-multiscale-reuse', 'research/460-late-owner-cuts']
+    branches: [main, 'research/460-multiscale-reuse', 'research/460-late-owner-cuts', 'research/460-dual-amplification']
     paths:
       - 'research/AcquisitionFixedPoint.lean'
       - 'research/DyadicToll.lean'
@@ -10,6 +10,8 @@ on:
       - 'research/MiddleReuse.lean'
       - 'research/LateCuts.lean'
       - 'research/LateHall.lean'
+      - 'research/AmplifiedCuts.lean'
+      - 'research/replay_amplified_cuts.py'
       - 'research/LateExample.lean'
       - 'research/replay_late_cuts.py'
       - 'research/check-scale-reuse.sh'
@@ -25,6 +27,8 @@ on:
       - 'research/MiddleReuse.lean'
       - 'research/LateCuts.lean'
       - 'research/LateHall.lean'
+      - 'research/AmplifiedCuts.lean'
+      - 'research/replay_amplified_cuts.py'
       - 'research/LateExample.lean'
       - 'research/replay_late_cuts.py'
       - 'research/check-scale-reuse.sh'

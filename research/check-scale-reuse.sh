@@ -8,7 +8,7 @@ export LEAN_PATH="$out"
 lean --version | tee "$out/version"
 grep -Fq 'version 4.36.0,' "$out/version"
 git rev-parse HEAD
-modules=(AcquisitionFixedPoint DyadicToll PackedChallenge ScaleReuse MiddleReuse LateCuts LateHall LateExample)
+modules=(AcquisitionFixedPoint DyadicToll PackedChallenge ScaleReuse MiddleReuse LateCuts LateHall LateExample AmplifiedCuts)
 for m in "${modules[@]}"; do
   f="research/$m.lean"
   if grep -nE '\b(sorry|admit|axiom|sorryAx|native_decide|unsafe|implemented_by|extern|constant)\b' "$f"; then exit 1; fi
@@ -38,4 +38,5 @@ PY
 for m in "${modules[@]}"; do leanchecker -v "research.$m"; done
 python3 -O research/replay_scale_reuse.py
 python3 -B -O research/replay_late_cuts.py
+python3 -B -O research/replay_amplified_cuts.py
 echo SCALE_REUSE_EXIT=0
