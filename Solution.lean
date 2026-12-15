@@ -1,5 +1,5 @@
 module
-public import Mathlib
+public import OffsetTransport
 public import ErdosAverageCertificates.Main.UnconditionalAverageOrder
 
 @[expose] public section
@@ -14,136 +14,7 @@ open scoped BigOperators
 open Filter
 namespace Erdos460
 
-/-- A number has no prime factor at most the cutoff (1 is always rough). -/
-def Rough (m y : ℕ) : Prop :=
-  m = 1 ∨ ∀ p : ℕ, p.Prime → p ∣ m → y < p
-
-/-- Translated integers m=n-a corresponding to the forced rough offsets. -/
-noncomputable def roughSet (n : ℕ) : Finset ℕ := by
-  classical
-  exact (Finset.Ico 1 n).filter fun m ↦ Rough m (n - m)
-
-/-- Pairwise coprime translated integers in [1,n). -/
-def Admissible (n : ℕ) (A : Finset ℕ) : Prop :=
-  A ⊆ Finset.Ico 1 n ∧ (A : Set ℕ).Pairwise Nat.Coprime
-
-/-- Exact finite greedy rule in translated coordinates. Larger m means
-an earlier offset. With includeZero=true the initial translated integer
-n is also required to be coprime to each selected m. -/
-def Greedy (includeZero : Bool) (n : ℕ) (A : Finset ℕ) : Prop :=
-  Admissible n A ∧
-  (∀ m ∈ A, includeZero = true → Nat.Coprime m n) ∧
-  ∀ m ∈ Finset.Ico 1 n, (includeZero = true → Nat.Coprime m n) →
-    (∀ b ∈ A, m < b → Nat.Coprime m b) → m ∈ A
-
-/-- Shifted reciprocal weight of the translated set. -/
-noncomputable def weight (n : ℕ) (A : Finset ℕ) : ℝ :=
-  ∑ m ∈ A, 1 / ((n - m : ℕ) : ℝ)
-
-/-- The proper-only sum: the selected offsets with a prime divisor of
-their translate no larger than the offset. -/
-noncomputable def properWeight (n : ℕ) (A : Finset ℕ) : ℝ :=
-  weight n (A \ roughSet n)
-
 open ErdosAverageCertificates
-
-private theorem exists_greedyOn (k : ℕ) :
-    ∀ U : Finset ℕ, (∀ x ∈ U, x < k) →
-      ∃ A : Finset ℕ, A ⊆ U ∧ (A : Set ℕ).Pairwise Nat.Coprime ∧
-        ∀ x ∈ U, (∀ y ∈ A, x < y → Nat.Coprime x y) → x ∈ A := by
-  classical
-  induction k with
-  | zero =>
-    intro U hU
-    refine ⟨∅, by simp, ?_, ?_⟩
-    · simp
-    · intro x hx _
-      exact (Nat.not_lt_zero x (hU x hx)).elim
-  | succ k ih =>
-    intro U hU
-    by_cases hk : k ∈ U
-    · let V := U.filter (fun x ↦ x < k ∧ Nat.Coprime x k)
-      have hv : ∀ x ∈ V, x < k := by
-        intro x hx
-        exact (Finset.mem_filter.mp hx).2.1
-      obtain ⟨A, hAs, hAp, hAg⟩ := ih V hv
-      have hAU : A ⊆ U := fun x hx ↦ (Finset.mem_filter.mp (hAs hx)).1
-      have hAc : ∀ x ∈ A, Nat.Coprime x k := fun x hx ↦
-        (Finset.mem_filter.mp (hAs hx)).2.2
-      refine ⟨insert k A, ?_, ?_, ?_⟩
-      · intro x hx
-        rcases Finset.mem_insert.mp hx with rfl | hx
-        · exact hk
-        · exact hAU hx
-      · intro x hx y hy hxy
-        change x ∈ insert k A at hx
-        change y ∈ insert k A at hy
-        rcases Finset.mem_insert.mp hx with hxe | hxA
-        · rcases Finset.mem_insert.mp hy with hye | hyA
-          · exact (hxy (hxe.trans hye.symm)).elim
-          · rw [hxe]
-            exact (hAc y hyA).symm
-        · rcases Finset.mem_insert.mp hy with hye | hyA
-          · rw [hye]
-            exact hAc x hxA
-          · exact hAp hxA hyA hxy
-      · intro x hx hcop
-        by_cases heq : x = k
-        · simp [heq]
-        have hxk : x < k := by have := hU x hx; omega
-        have hxc : Nat.Coprime x k :=
-          hcop k (Finset.mem_insert_self _ _) hxk
-        have hxV : x ∈ V := Finset.mem_filter.mpr ⟨hx, hxk, hxc⟩
-        exact Finset.mem_insert_of_mem
-          (hAg x hxV (fun y hy hxy ↦ hcop y (Finset.mem_insert_of_mem hy) hxy))
-    · apply ih U
-      intro x hx
-      have h := hU x hx
-      have hne : x ≠ k := fun he ↦ hk (he ▸ hx)
-      omega
-
-/-- A finite greedy set exists for every input and both initial conventions. -/
-theorem greedy_exists (b : Bool) (n : ℕ) : ∃ A : Finset ℕ, Greedy b n A := by
-  classical
-  let U := (Finset.Ico 1 n).filter (fun m ↦ b = true → Nat.Coprime m n)
-  have hU : ∀ x ∈ U, x < n := by
-    intro x hx
-    exact (Finset.mem_Ico.mp (Finset.mem_filter.mp hx).1).2
-  obtain ⟨A, hAs, hAp, hAg⟩ := exists_greedyOn n U hU
-  refine ⟨A, ⟨?_, hAp⟩, ?_, ?_⟩
-  · intro x hx
-    exact (Finset.mem_filter.mp (hAs hx)).1
-  · intro x hx
-    exact (Finset.mem_filter.mp (hAs hx)).2
-  · intro x hx hzero hcop
-    exact hAg x (Finset.mem_filter.mpr ⟨hx, hzero⟩) hcop
-
-
-private theorem rough_coprime_later {n m b : ℕ} (hm : Rough m (n-m))
-    (hmb : m < b) (hbn : b ≤ n) : Nat.Coprime m b := by
-  by_contra hc
-  obtain ⟨p, hp, hpm, hpb⟩ := Nat.Prime.not_coprime_iff_dvd.mp hc
-  have hgap : p ∣ b - m := Nat.dvd_sub hpb hpm
-  have hle : p ≤ b - m := Nat.le_of_dvd (Nat.sub_pos_of_lt hmb) hgap
-  have hle' : p ≤ n - m := by omega
-  rcases hm with hOne | hDiv
-  · subst m
-    exact hp.not_dvd_one hpm
-  · exact (not_lt_of_ge hle') (hDiv p hp hpm)
-
-theorem rough_forced {b : Bool} {n : ℕ} {A : Finset ℕ}
-    (h : Greedy b n A) : roughSet n ⊆ A := by
-  classical
-  intro m hm
-  have hm' : m ∈ Finset.Ico 1 n ∧ Rough m (n - m) := by
-    simpa only [roughSet, Finset.mem_filter] using hm
-  have hmn : m < n := (Finset.mem_Ico.mp hm'.1).2
-  apply h.2.2 m hm'.1
-  · intro _
-    exact rough_coprime_later hm'.2 hmn le_rfl
-  · intro a ha hma
-    exact rough_coprime_later hm'.2 hma
-      (Finset.mem_Ico.mp (h.1.1 ha)).2.le
 
 private theorem roughSet_eq (n : ℕ) :
     roughSet n = ErdosAverageCertificates.selfRoughSet n := by
@@ -243,5 +114,118 @@ theorem greedy_proper_not_tendsto (b : Bool) (A : ℕ → Finset ℕ)
   obtain ⟨n, hn, hle⟩ := hbounded b A hA K
   have hge := hK n hn
   linarith
+
+
+/-- The actual truncated proper sum of the independently constructed
+infinite offset rule. No finite greedy family is a parameter. -/
+noncomputable def canonicalProperWeight (b : Bool) (n : ℕ) : ℝ :=
+  truncatedWeight n (properOffsets n (canonicalOffsets b n))
+
+theorem canonicalProperWeight_nonneg (b : Bool) (n : ℕ) :
+    0 ≤ canonicalProperWeight b n := by
+  unfold canonicalProperWeight truncatedWeight
+  exact Finset.sum_nonneg (fun _ _ ↦ by positivity)
+
+/-- A uniform linear prefix bound for the original offset rule,
+valid in both conventions with the same absolute constant. -/
+theorem canonical_proper_mean :
+    ∃ C : ℝ, 0 ≤ C ∧ ∃ N₀ : ℕ, ∀ (b : Bool) (N : ℕ), N₀ ≤ N →
+      (∑ n ∈ Finset.Icc 1 N, canonicalProperWeight b n) ≤ C * N := by
+  obtain ⟨C,hC,N₀,hmean⟩ := proper_mean
+  refine ⟨C,hC,N₀,?_⟩
+  intro b N hN
+  let A : ℕ → Finset ℕ := fun n ↦ offsetPrefix n (canonicalOffsets b n)
+  have hA : ∀ n, Greedy b n (A n) :=
+    fun n ↦ offsetPrefix_greedy (canonicalOffsets_rule b n)
+  have h := hmean A (fun n ↦ ⟨(hA n).1,rough_forced (hA n)⟩) N hN
+  calc
+    _ = ∑ n ∈ Finset.Icc 1 N, properWeight n (A n) := by
+      apply Finset.sum_congr rfl
+      intro n _
+      exact truncatedProperWeight_eq_properWeight n (canonicalOffsets b n)
+    _ ≤ C*N := h
+
+/-- Every sufficiently large dyadic interval contains a bounded proper
+sum, strengthening mere existence of an unbounded subsequence of inputs. -/
+theorem canonical_proper_dyadic_bounded :
+    ∃ B : ℝ, 0 ≤ B ∧ ∃ N₀ : ℕ, ∀ (b : Bool) (m : ℕ),
+      N₀ ≤ m → 0 < m →
+      ∃ n ∈ Finset.Ioc m (2*m), canonicalProperWeight b n ≤ B := by
+  obtain ⟨C,hC,N₀,hmean⟩ := canonical_proper_mean
+  refine ⟨2*C+1,by positivity,N₀,?_⟩
+  intro b m hm hm0
+  by_contra hn
+  push_neg at hn
+  have hsub : Finset.Ioc m (2*m) ⊆ Finset.Icc 1 (2*m) := by
+    intro n hn'
+    have h' := Finset.mem_Ioc.mp hn'
+    exact Finset.mem_Icc.mpr ⟨by omega,h'.2⟩
+  have hblock := Finset.sum_le_sum_of_subset_of_nonneg
+    (f := canonicalProperWeight b) hsub
+    (fun n _ _ ↦ canonicalProperWeight_nonneg b n)
+  have hlow : (m:ℝ)*(2*C+1) ≤
+      ∑ n ∈ Finset.Ioc m (2*m), canonicalProperWeight b n := by
+    calc
+      _ = ∑ _n ∈ Finset.Ioc m (2*m), (2*C+1) := by
+        simp [show 2*m-m=m by omega,nsmul_eq_mul] <;> ring
+      _ ≤ _ := Finset.sum_le_sum (fun n hmem ↦ le_of_lt (hn n hmem))
+  have hu := hmean b (2*m) (by omega)
+  have hmr : (0:ℝ) < m := by exact_mod_cast hm0
+  push_cast at hu
+  nlinarith
+
+/-- Uniform bounded subsequences and arbitrary high excursions for
+the canonical proper-only sum, with no hypotheses on greedy realization. -/
+theorem canonical_proper_oscillation :
+    ∃ B : ℝ, 0 ≤ B ∧ ∀ (b : Bool) (H : ℝ) (K : ℕ),
+      (∃ n ≥ K, canonicalProperWeight b n ≤ B) ∧
+      (∃ n ≥ K, H < canonicalProperWeight b n) := by
+  obtain ⟨B,hB,N₀,hbound⟩ := canonical_proper_dyadic_bounded
+  refine ⟨B,hB,?_⟩
+  intro b H K
+  let m := max K N₀ + 1
+  obtain ⟨n,hn,hle⟩ := hbound b m (by dsimp [m]; omega) (by dsimp [m]; omega)
+  have hnm := (Finset.mem_Ioc.mp hn).1
+  refine ⟨⟨n,by dsimp [m] at hnm; omega,hle⟩,?_⟩
+  exact canonical_truncatedProper_unbounded b H K
+
+/-- The proper-only sum of the original offset sequence does not tend
+to infinity; the same canonical sequence has infinite limsup. -/
+theorem canonical_proper_not_tendsto (b : Bool) :
+    ¬ Tendsto (canonicalProperWeight b) atTop atTop := by
+  intro h
+  obtain ⟨B,_,hosc⟩ := canonical_proper_oscillation
+  obtain ⟨K,hK⟩ := eventually_atTop.1 (tendsto_atTop.1 h (B+1))
+  obtain ⟨n,hn,hle⟩ := (hosc b 0 K).1
+  have hge := hK n hn
+  linarith
+
+/-- Finite Markov estimate on the number of inputs whose canonical
+proper weight exceeds a positive threshold. -/
+theorem canonical_proper_exception_count :
+    ∃ C : ℝ, 0 ≤ C ∧ ∃ N₀ : ℕ, ∀ (b : Bool) (N : ℕ) (T : ℝ),
+      N₀ ≤ N → 0 < T →
+      (((Finset.Icc 1 N).filter (fun n ↦ T < canonicalProperWeight b n)).card : ℝ)
+        ≤ C * N / T := by
+  classical
+  obtain ⟨C,hC,N₀,hmean⟩ := canonical_proper_mean
+  refine ⟨C,hC,N₀,?_⟩
+  intro b N T hN hT
+  let E := (Finset.Icc 1 N).filter (fun n ↦ T < canonicalProperWeight b n)
+  have hl : (E.card:ℝ)*T ≤ ∑ n ∈ E, canonicalProperWeight b n := by
+    calc
+      _ = ∑ _n ∈ E, T := by simp [Finset.sum_const,nsmul_eq_mul]
+      _ ≤ _ := by
+        apply Finset.sum_le_sum
+        intro n hn
+        exact le_of_lt (Finset.mem_filter.mp hn).2
+  have hu : (∑ n ∈ E, canonicalProperWeight b n) ≤ C*N := by
+    calc
+      _ ≤ ∑ n ∈ Finset.Icc 1 N, canonicalProperWeight b n :=
+        Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
+          (fun n _ _ ↦ canonicalProperWeight_nonneg b n)
+      _ ≤ _ := hmean b N hN
+  exact (le_div_iff₀ hT).mpr (hl.trans hu)
+
 
 end Erdos460

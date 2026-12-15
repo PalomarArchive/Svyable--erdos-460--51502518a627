@@ -15,7 +15,7 @@ jobs:
           build: false
           test: false
       - name: Build finite, oscillation and offset transport proofs
-        run: lake build OffsetTransport
+        run: lake build OffsetTransport ElementaryCharge
       - name: Audit axioms
         run: |
           set -o pipefail
@@ -24,7 +24,7 @@ jobs:
           import re
           s = open("audit.log").read()
           rows = re.findall(r"depends on axioms: \[([^\]]*)\]", s)
-          assert len(rows)+s.count("does not depend on any axioms")==43, s
+          assert len(rows)+s.count("does not depend on any axioms")==52, s
           for row in rows:
               assert {x.strip() for x in row.split(",")} <= {"propext","Classical.choice","Quot.sound"}, row
           PY

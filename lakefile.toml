@@ -71,3 +71,7 @@ roots = ["OffsetTransport"]
 [[lean_lib]]
 name = "ProblemSpec"
 roots = ["ProblemSpec"]
+
+[[lean_lib]]
+name = "ElementaryCharge"
+roots = ["ElementaryCharge"]

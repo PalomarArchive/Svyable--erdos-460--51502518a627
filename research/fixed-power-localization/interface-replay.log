@@ -1,0 +1,4 @@
+'Erdos460.localization_prime_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.fixed_power_tail_uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.greedy_fixed_power_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.rough_fixed_power_iff' depends on axioms: [propext, Classical.choice, Quot.sound]

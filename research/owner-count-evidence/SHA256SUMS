@@ -1,0 +1,3 @@
+89914c2645086c9bcfe75e73c12feabae5f819b89d64ea7a1f6ba263df0575b4  research/AcquisitionFixedPoint.lean
+647d6d53dc16011b048b66461aeb84157a61d68ffe99932692a56eac73a507df  research/OwnerCountIntegral.lean
+72579649600a1051df0c2fc3c1f92679b6104c881bff065ef18e861e48edc6ef  research/check-owner-count-integral.sh

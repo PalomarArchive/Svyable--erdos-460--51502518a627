@@ -1,0 +1,30 @@
+'Erdos460.Acquisition.prime_factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.coprime_iff_no_common_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.greedy_iff_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.greedy_to_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.schedule_to_greedy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.schedule_exists_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.prime_deadline' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.anchor_owner' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.unit_mark_selected' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.schedule_iff_ledger' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.ledger_exists_unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.fresh_iff_owner_or_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.delayed_predecessor' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.delayed_gap' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.translated_to_greedy' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.greedy_to_translated' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.translated_round_trip' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.cost_support_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.support_of_translated' depends on axioms: [propext, Classical.choice, Quot.sound]
+research/AcquisitionFixedPoint.lean:541:3: error: Application type mismatch: The argument
+  ds
+has type
+  List Nat
+but is expected to have type
+  List Rat
+in the application
+  List.map (fun d => 1 / d) ds
+'Erdos460.Acquisition.cost_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.divergence_iff' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.bounded_iff_not_divergence' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

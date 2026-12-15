@@ -1,0 +1,39 @@
+research/FourQWindow.lean:16:5: error: unknown tactic
+research/FourQWindow.lean:15:22: error: unsolved goals
+q p a d : Nat
+hp : q ≤ p
+hq : 5 ≤ q
+hodd : p % 2 = 1
+ha : a % 2 = 1
+hd : d % 2 = 1
+had : a < d
+hbound : d ≤ 4 * q
+k : Nat
+hk : d - a = p * k
+ha0 : 0 < a
+⊢ 0 < k
+research/FourQWindow.lean:12:29: error: unsolved goals
+q p a d : Nat
+hp : q ≤ p
+hq : 5 ≤ q
+hodd : p % 2 = 1
+ha : a % 2 = 1
+hd : d % 2 = 1
+had : a < d
+hbound : d ≤ 4 * q
+k : Nat
+hk : d - a = p * k
+ha0 : 0 < a
+hk0 : 0 < k
+⊢ d = a + 2 * p ∧ a < 2 * q
+research/FourQWindow.lean:128:5: error: Variable name `ha` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _ha
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Erdos460.FourQ.twice_gap' depends on axioms: [propext, sorryAx, Quot.sound]
+'Erdos460.FourQ.one_rejection_per_prime' depends on axioms: [propext, sorryAx, Quot.sound]
+'Erdos460.FourQ.witness_injective' depends on axioms: [propext, sorryAx, Quot.sound]
+'Erdos460.FourQ.hall_necessary' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.FourQ.q5_incompatible' depends on axioms: [propext, sorryAx, Quot.sound]

@@ -1,0 +1,49 @@
+OwnerCountIntegral.lean:8:3: error: unexpected token 'prefix'; expected identifier
+OwnerCountIntegral.lean:10:10: error: unexpected token 'prefix'; expected term
+OwnerCountIntegral.lean:10:17: error: unexpected identifier; expected ':'
+OwnerCountIntegral.lean:14:23: error: unexpected token 'prefix'; expected term
+OwnerCountIntegral.lean:14:30: error: unexpected identifier; expected ':'
+OwnerCountIntegral.lean:24:42: error: unexpected token 'prefix'; expected term
+OwnerCountIntegral.lean:25:10: error: unexpected token '('; expected ':'
+OwnerCountIntegral.lean:25:42: error: unexpected identifier; expected ':'
+OwnerCountIntegral.lean:27:24: error: unexpected token ','; expected ':'
+OwnerCountIntegral.lean:29:21: error: unexpected token ','; expected ':'
+OwnerCountIntegral.lean:30:19: error: unexpected identifier; expected ':'
+OwnerCountIntegral.lean:31:19: error: unexpected identifier; expected ':'
+OwnerCountIntegral.lean:57:70: error: unexpected token 'prefix'; expected term
+OwnerCountIntegral.lean:58:8: error: unexpected token '('; expected ':'
+OwnerCountIntegral.lean:84:48: error: unexpected token 'prefix'; expected term
+OwnerCountIntegral.lean:85:10: error: unexpected token '('; expected ':'
+OwnerCountIntegral.lean:85:40: error: unexpected identifier; expected ':'
+OwnerCountIntegral.lean:85:53: error: unexpected identifier; expected ':'
+OwnerCountIntegral.lean:87:24: error: unexpected token ','; expected ':'
+OwnerCountIntegral.lean:88:34: error: unexpected token ','; expected ':'
+OwnerCountIntegral.lean:91:38: error: unexpected token 'prefix'; expected term
+OwnerCountIntegral.lean:91:45: error: unexpected identifier; expected ':'
+OwnerCountIntegral.lean:91:58: error: unexpected identifier; expected ':'
+OwnerCountIntegral.lean:95:21: error: unexpected token ']'; expected ':'
+OwnerCountIntegral.lean:102:48: error: unexpected token 'prefix'; expected term
+OwnerCountIntegral.lean:103:12: error: unexpected token '('; expected ':'
+OwnerCountIntegral.lean:105:43: error: unexpected token ']'; expected ':'
+OwnerCountIntegral.lean:108:21: error: unexpected token ']'; expected ':'
+OwnerCountIntegral.lean:112:22: error: unexpected token 'prefix'; expected term
+OwnerCountIntegral.lean:112:29: error: unexpected token '('; expected ':'
+OwnerCountIntegral.lean:129:52: error: unexpected token 'prefix'; expected term
+OwnerCountIntegral.lean:130:10: error: unexpected token '('; expected ':'
+OwnerCountIntegral.lean:131:18: error: unexpected token '('; expected ':'
+OwnerCountIntegral.lean:131:62: error: unexpected token '('; expected ':'
+OwnerCountIntegral.lean:139:27: error: unexpected token ','; expected ':'
+OwnerCountIntegral.lean:141:42: error: unexpected token 'prefix'; expected term
+OwnerCountIntegral.lean:142:10: error: unexpected token '('; expected ':'
+OwnerCountIntegral.lean:144:15: error: unexpected token ','; expected ':'
+OwnerCountIntegral.lean:152:22: error: unexpected token 'prefix'; expected term
+OwnerCountIntegral.lean:153:12: error: unexpected token '('; expected ':'
+OwnerCountIntegral.lean:155:18: error: unexpected token '('; expected ':'
+OwnerCountIntegral.lean:156:10: error: unexpected token '('; expected ':'
+OwnerCountIntegral.lean:162:8: error: declaration uses `sorry`
+'Erdos460.Acquisition.OwnerCount.abel' does not depend on any axioms
+'Erdos460.Acquisition.OwnerCount.no_owner_unit' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.prefix_filter' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.ledgerCost_prefix' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.ownerCost_eq' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.OwnerCount.ledger_abel' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]

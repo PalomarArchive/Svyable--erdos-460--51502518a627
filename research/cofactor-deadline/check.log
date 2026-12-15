@@ -1,0 +1,99 @@
+'Erdos460.DeadlineEnvelope.fresh_candidate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DeadlineEnvelope.candidate_sound_upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DeadlineEnvelope.cofactor_deadline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DeadlineEnvelope.cofactor_strict_deadline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DeadlineEnvelope.cofactor_selection_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DeadlineEnvelope.cofactor_rejection_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DeadlineEnvelope.pruned_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DeadlineEnvelope.forced_from_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DeadlineEnvelope.forced_clean_except' does not depend on any axioms
+'Erdos460.DeadlineEnvelope.pruned_le_ordinary' does not depend on any axioms
+'Erdos460.DeadlineEnvelope.deadline_lower_dominates' does not depend on any axioms
+'Erdos460.DeadlineEnvelope.deadline_upper_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DeadlineEnvelope.deadline_upper_nested' does not depend on any axioms
+'Erdos460.DeadlineEnvelope.deadline_lower_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.one_round_deadline_implies_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.bounded_same_sequence_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.fixed_prefix_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.arbitrary_large_fixed_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.primorial_positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.prime_dvd_primorial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.primorial_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.primorial_cutoff_equiv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.forced_T_le_deadline' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.shift_rule' depends on axioms: [propext, Quot.sound]
+'Erdos460.ExactQuestions.unanchored_greedy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.unanchored_unique' depends on axioms: [propext, Quot.sound]
+'Erdos460.ExactQuestions.recip_shift_double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.shifted_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.shift_cost_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.shift_cost_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.bounded_iff_not_diverges' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.bounded_sequence_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.anchored_exact_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.shift_divergence_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.shift_bounded_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.deep_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.forced_T_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.joint_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.joint_bounded_same_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.divergence_of_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.divergence_of_joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.joint_equiv_of_bounded_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.full_to_primorial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.primorial_bounded_refutes_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.deadline_T_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.ExactQuestions.deadline_divergence_suffices' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DeadlineControls.strict_prefix_gain_1243' depends on axioms: [propext, Quot.sound]
+'Erdos460.DeadlineControls.strict_dominance_1243' depends on axioms: [propext, Quot.sound]
+'Erdos460.DeadlineControls.actual_selection_1243' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DeadlineControls.clean_row_not_selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DeadlineControls.strict_boundary' depends on axioms: [propext, Quot.sound]
+PASS: 51 audited declarations; standard axioms only
+PASS: independent leanchecker replay
+first strict-prefix upper gain (343, [18])
+first strict-prefix lower gain (1243, [32])
+first even strict-prefix lower gain (1882, [41])
+first clean row not selected (5, 3, [2])
+first deadline equality falsifier (73, [(13, 8, 60)])
+first upper-envelope converse falsifier (73, [60])
+primorial Y,n,D,greedy_count,ordinary_L2,deadline_L2,greedy_mass,ordinary_mass,deadline_mass
+2,2,1,0,0,0,0.000000000,0.000000000,0.000000000
+3,6,2,0,0,0,0.000000000,0.000000000,0.000000000
+5,30,5,0,0,0,0.000000000,0.000000000,0.000000000
+7,210,14,2,2,2,0.167832168,0.167832168,0.167832168
+11,2310,48,10,10,10,0.394546950,0.394546950,0.394546950
+13,30030,173,29,29,29,0.523293710,0.523293710,0.523293710
+17,510510,714,93,93,93,0.646726345,0.646726345,0.646726345
+19,9699690,3114,328,324,326,0.746990356,0.745351265,0.746108553
+23,223092870,14936,1289,1284,1289,0.870798057,0.869739750,0.870798057
+brackets 12628
+deadlines 195217
+factorial_endpoints 57
+joint_checks 1788
+local_equivalences 303322
+shift_checks 149
+strict_prefixes 2999
+first strict-prefix upper gain (343, [18])
+first strict-prefix lower gain (1243, [32])
+first even strict-prefix lower gain (1882, [41])
+first clean row not selected (5, 3, [2])
+first deadline equality falsifier (73, [(13, 8, 60)])
+first upper-envelope converse falsifier (73, [60])
+primorial Y,n,D,greedy_count,ordinary_L2,deadline_L2,greedy_mass,ordinary_mass,deadline_mass
+2,2,1,0,0,0,0.000000000,0.000000000,0.000000000
+3,6,2,0,0,0,0.000000000,0.000000000,0.000000000
+5,30,5,0,0,0,0.000000000,0.000000000,0.000000000
+7,210,14,2,2,2,0.167832168,0.167832168,0.167832168
+11,2310,48,10,10,10,0.394546950,0.394546950,0.394546950
+13,30030,173,29,29,29,0.523293710,0.523293710,0.523293710
+17,510510,714,93,93,93,0.646726345,0.646726345,0.646726345
+19,9699690,3114,328,324,326,0.746990356,0.745351265,0.746108553
+23,223092870,14936,1289,1284,1289,0.870798057,0.869739750,0.870798057
+brackets 12628
+deadlines 195217
+factorial_endpoints 57
+joint_checks 1788
+local_equivalences 303322
+shift_checks 149
+strict_prefixes 2999

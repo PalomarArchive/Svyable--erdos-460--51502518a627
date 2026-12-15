@@ -1,0 +1,36 @@
+name: Strict middle finite reductions
+on:
+  pull_request:
+    paths: ['research/Delayed.lean', 'research/owner*', 'research/Delay*', 'research/Middle.lean', '.github/workflows/middle.yml', 'Finite.lean', 'research/Middle.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Kernel check and axiom audit
+        run: |
+          set -eo pipefail
+          lean --version
+          lake build Finite
+          git rev-parse HEAD
+          mkdir -p .lake/build/lib/lean/research
+          lake env lean -o .lake/build/lib/lean/research/Middle.olean research/Middle.lean | tee audit.log
+          lake env leanchecker -v research.Middle
+          lake env lean -DwarningAsError=true -o .lake/build/lib/lean/research/Delayed.olean research/Delayed.lean | tee -a audit.log
+          lake env leanchecker -v research.Delayed
+          python3 - <<'PY'
+          import re
+          s=open('audit.log').read()
+          for t in ['rejected','owner_unique','transfer','light_charge','quotient_index','early_of_owner','missed_window','delayed_transfer','window_budget']:
+              m=re.search(r"'Erdos460\.Middle\."+t+r"' depends on axioms:\s*\[([^\]]*)\]",s)
+              assert m and {a.strip() for a in m[1].split(',')} <= {'propext','Quot.sound','Classical.choice'}, s
+          PY
