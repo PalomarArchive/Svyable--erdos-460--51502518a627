@@ -1,0 +1,48 @@
+name: Multiscale blocker reuse
+on:
+  push:
+    branches: [main, 'research/460-multiscale-reuse']
+    paths:
+      - 'research/AcquisitionFixedPoint.lean'
+      - 'research/DyadicToll.lean'
+      - 'research/PackedChallenge.lean'
+      - 'research/ScaleReuse.lean'
+      - 'research/MiddleReuse.lean'
+      - 'research/check-scale-reuse.sh'
+      - 'research/replay_scale_reuse.py'
+      - '.github/workflows/scale-reuse.yml'
+      - 'lean-toolchain'
+  pull_request:
+    paths:
+      - 'research/AcquisitionFixedPoint.lean'
+      - 'research/DyadicToll.lean'
+      - 'research/PackedChallenge.lean'
+      - 'research/ScaleReuse.lean'
+      - 'research/MiddleReuse.lean'
+      - 'research/check-scale-reuse.sh'
+      - 'research/replay_scale_reuse.py'
+      - '.github/workflows/scale-reuse.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PROOF_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PROOF_HEAD }}
+          persist-credentials: false
+      - name: Confirm exact head
+        run: test "$(git rev-parse HEAD)" = "$PROOF_HEAD"
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "$("$HOME/.elan/bin/elan" which lean | xargs dirname)" >> "$GITHUB_PATH"
+      - name: Check proofs, axioms, independent kernel and finite scans
+        run: bash research/check-scale-reuse.sh
