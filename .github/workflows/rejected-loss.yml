@@ -1,7 +1,7 @@
 name: Rejected loss in the anchored packing bound
 on:
   push:
-    branches: [main, 'research/460-unbounded-incompatible-loss', 'research/460-genuine-greedy-gap']
+    branches: [main, 'research/460-unbounded-incompatible-loss', 'research/460-genuine-greedy-gap', 'research/460-polylog-exchange']
     paths:
       - 'research/AcquisitionFixedPoint.lean'
       - 'research/DyadicToll.lean'
@@ -12,6 +12,7 @@ on:
       - 'research/GenuineGap.lean'
       - 'research/GreedyExchange.lean'
       - 'research/UnboundedCompatibleLoss.lean'
+      - 'research/PolylogExchange.lean'
       - 'research/replay_greedy_exchange.py'
       - 'research/check-rejected-loss.sh'
       - 'research/replay_rejected_loss.py'
@@ -29,6 +30,7 @@ on:
       - 'research/GenuineGap.lean'
       - 'research/GreedyExchange.lean'
       - 'research/UnboundedCompatibleLoss.lean'
+      - 'research/PolylogExchange.lean'
       - 'research/replay_greedy_exchange.py'
       - 'research/check-rejected-loss.sh'
       - 'research/replay_rejected_loss.py'
