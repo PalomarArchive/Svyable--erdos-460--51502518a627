@@ -35,7 +35,10 @@ theorem deadline_sum_le_envelope {n : ℕ} (Q : Finset ℕ) (t : ℕ → ℕ)
     obtain ⟨h1,h2,h3⟩ := ht p hp
     exact Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨h1,h2⟩,h3⟩
   unfold envelope weight
-  rw [← Finset.sum_image hi]
+  have himage : (∑ m ∈ Q.image t, 1 / ((n-m : ℕ) : ℝ)) =
+      ∑ p ∈ Q, 1 / ((n-t p : ℕ) : ℝ) := by
+    rw [Finset.sum_image hi]
+  rw [← himage]
   exact Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
 
 theorem prefix_envelope_le (N : ℕ) :
@@ -65,6 +68,7 @@ theorem prefix_envelope_le (N : ℕ) :
       intro a ha b hb he
       have ha' := (Finset.mem_filter.mp ha).2
       have hb' := (Finset.mem_filter.mp hb).2
+      change a - m = b - m at he
       omega
     have hs : D.image (fun n => n-m) ⊆ Finset.Icc 1 N := by
       intro d hd
@@ -73,7 +77,10 @@ theorem prefix_envelope_le (N : ℕ) :
       have hn' := (Finset.mem_Icc.mp h.1).2
       exact Finset.mem_Icc.mpr ⟨by omega,by omega⟩
     change (∑ n ∈ D, 1/((n-m : ℕ) : ℝ)) ≤ _
-    rw [← Finset.sum_image hi]
+    have himage : (∑ d ∈ D.image (fun n => n-m), 1 / (d : ℝ)) =
+        ∑ n ∈ D, 1 / ((n-m : ℕ) : ℝ) := by
+      rw [Finset.sum_image hi]
+    rw [← himage]
     rw [harmonic_eq_sum_Icc]
     push_cast
     simp only [one_div]
@@ -121,7 +128,7 @@ theorem composite_power_budget (N : ℕ) :
     have hp : IsPrimePow m := (Finset.mem_filter.mp
       (Finset.mem_filter.mp hm).1).2
     have hmin := (Nat.minFac_prime hp.ne_one).two_le
-    rw [ArithmeticFunction.vonMangoldt_apply,if_pos hp]
+    rw [ArithmeticFunction.vonMangoldt_apply,ite_eq_left hp]
     exact Real.log_le_log (by norm_num) (by exact_mod_cast hmin)
   calc
     _ = ∑ _m ∈ compositePowers N, Real.log 2 := by simp [nsmul_eq_mul]
@@ -183,7 +190,7 @@ theorem envelope_mean :
     have hupper := hB (N : ℝ)
     have hb : B * Real.sqrt N ≤ max B 0 * Real.sqrt N :=
       mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.sqrt_nonneg _)
-    apply (mul_le_mul_right hlog2).mp
+    apply le_of_mul_le_mul_right _ hlog2
     calc
       _ ≤ Chebyshev.psi N - Chebyshev.theta N := hbudget
       _ ≤ B * Real.sqrt N := hupper
@@ -225,7 +232,7 @@ theorem envelope_bounded_subsequence :
   have hKm : K ≤ m := by dsimp [m]; omega
   have hNm : N₀ ≤ 2*m := by dsimp [m]; omega
   by_contra hn
-  push_neg at hn
+  push Not at hn
   have hsub : Finset.Ioc m (2*m) ⊆ Finset.Icc 1 (2*m) := by
     intro n hn'
     have h' := Finset.mem_Ioc.mp hn'
@@ -235,7 +242,7 @@ theorem envelope_bounded_subsequence :
   have hlow : (m:ℝ)*(2*C+1) ≤ ∑ n ∈ Finset.Ioc m (2*m), envelope n := by
     calc
       _ = ∑ _n ∈ Finset.Ioc m (2*m), (2*C+1) := by
-        simp [show 2*m-m=m by omega,nsmul_eq_mul]
+        simp [show 2*m-m=m by omega,nsmul_eq_mul,mul_add]
       _ ≤ _ := Finset.sum_le_sum (fun n hn' =>
         le_of_lt (hn n (hKm.trans (Finset.mem_Ioc.mp hn').1.le)))
   have hu := hmean (2*m) hNm
