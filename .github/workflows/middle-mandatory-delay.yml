@@ -30,8 +30,15 @@ jobs:
               raise SystemExit('prohibited proof escape')
           s=Path('delay-audit.log').read_text()
           for t in ['delay_monotone','group_superadditive','individual_le_group','three_way','delayed_private_control']:
-              m=re.search(r"'MiddleMandatoryDelay\."+t+r"' depends on axioms:\s*\[([^\]]*)\]",s)
-              if not m or not {a.strip() for a in m[1].split(',') if a.strip()} <= {'propext','Classical.choice','Quot.sound'}:
+              prefix = f"'MiddleMandatoryDelay.{t}' "
+              rows = [line for line in s.splitlines() if line.startswith(prefix)]
+              if len(rows) != 1:
+                  raise SystemExit('missing or duplicate axiom report: '+t)
+              report = rows[0][len(prefix):]
+              if report == "does not depend on any axioms":
+                  continue
+              m = re.fullmatch(r"depends on axioms:\s*\[([^\]]+)\]", report)
+              if not m or not {a.strip() for a in m[1].split(',')} <= {'propext','Classical.choice','Quot.sound'}:
                   raise SystemExit('axiom check failed: '+t+' '+s)
           PY
       - name: Full finite mandatory trace
