@@ -1,0 +1,37 @@
+name: Residual cover audit
+on:
+  push:
+    paths:
+      - 'research/residual-cover/**'
+      - '.github/workflows/residual-cover.yml'
+  pull_request:
+    paths:
+      - 'research/residual-cover/**'
+      - '.github/workflows/residual-cover.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile and check transitive axioms
+        run: |
+          set -euo pipefail
+          lean -DwarningAsError=true research/residual-cover/ResidualCover.lean | tee /tmp/residual-cover.txt
+          python3 - <<'PY'
+          import re
+          text = open('/tmp/residual-cover.txt').read()
+          expected = {'forced_in_every_cover', 'forced_iff_mandatory',
+                      'union_cover_iff_residual', 'no_residual_optimal'}
+          rows = re.findall(r"'Erdos460\.ResidualCover\.(\w+)' depends on axioms: \[([^\]]*)\]", text)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(rows) == len(expected) and {k for k, _ in rows} == expected
+          assert all(set(a.split(', ')) <= allowed for _, a in rows)
+          PY
+      - name: Independently replay the greedy cover
+        run: python3 -O research/residual-cover/check.py --full

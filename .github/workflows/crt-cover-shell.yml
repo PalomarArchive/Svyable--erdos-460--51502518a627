@@ -1,0 +1,36 @@
+name: Exact chronological CRT cover audit
+on:
+  push:
+    paths:
+      - 'research/crt-cover-shell/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/crt-cover-shell.yml'
+  pull_request:
+    paths:
+      - 'research/crt-cover-shell/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/crt-cover-shell.yml'
+permissions:
+  contents: read
+concurrency:
+  group: crt-cover-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install exact base toolchain
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Fresh pinned finite closure and independent replay
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          test "$(cat lean-toolchain)" = leanprover/lean4:v4.36.0
+          python3 research/crt-cover-shell/verify.py

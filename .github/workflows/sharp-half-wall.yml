@@ -1,0 +1,47 @@
+name: Sharp half-rough wall Lean audit
+on:
+  pull_request:
+    paths:
+      - 'research/sharp-half-wall/**'
+      - '.github/workflows/sharp-half-wall.yml'
+  push:
+    paths:
+      - 'research/sharp-half-wall/**'
+      - '.github/workflows/sharp-half-wall.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-sharp-half-wall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Install pinned Lean and Mathlib
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git clone --filter=blob:none https://github.com/leanprover-community/mathlib4.git "$RUNNER_TEMP/mathlib"
+          git -C "$RUNNER_TEMP/mathlib" checkout 065356127b1dc0016f66b7283ce0ce2c4055aa55
+          cd "$RUNNER_TEMP/mathlib"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          "$HOME/.elan/bin/lake" exe cache get
+      - name: Replay exact theorem and axioms
+        run: |
+          set -o pipefail
+          cp research/sharp-half-wall/HalfWall.lean "$RUNNER_TEMP/mathlib/HalfWall.lean"
+          cd "$RUNNER_TEMP/mathlib"
+          lake env lean -DwarningAsError=true HalfWall.lean | tee audit.log
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          lines=Path('audit.log').read_text().splitlines()
+          assert len(lines)==4, lines
+          for line in lines:
+              match=re.fullmatch(r"'[^']+' depends on axioms: \[([^\]]*)\]",line)
+              assert match and set(match[1].split(', ')) <= {'propext','Classical.choice','Quot.sound'}, line
+          assert any('Erdos460.HalfWall.unbounded_sharp_half_wall' in line for line in lines)
+          PY

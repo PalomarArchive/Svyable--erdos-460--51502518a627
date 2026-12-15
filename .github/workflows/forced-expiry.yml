@@ -1,0 +1,32 @@
+name: Forced-expiry balance replay
+on:
+  push:
+    paths:
+      - 'research/forced-expiry/**'
+      - '.github/workflows/forced-expiry.yml'
+      - 'lean-toolchain'
+  pull_request:
+    paths:
+      - 'research/forced-expiry/**'
+      - '.github/workflows/forced-expiry.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+          test: false
+      - run: |
+          git rev-parse HEAD
+          lean --version
+          bash research/forced-expiry/replay.sh

@@ -1,0 +1,35 @@
+name: Window owner product audit
+on:
+  push:
+    paths:
+      - 'research/window-owner-product/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/window-owner-product.yml'
+      - 'lean-toolchain'
+  pull_request:
+    paths:
+      - 'research/window-owner-product/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/window-owner-product.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "ELAN_TOOLCHAIN=$(cat lean-toolchain)" >> "$GITHUB_ENV"
+      - name: Check Lean and finite replays
+        run: |
+          bash research/window-owner-product/check.sh
+          python3 -O research/window-owner-product/middle.py
+          c++ -O3 -std=c++17 -Wall -Wextra -Werror research/window-owner-product/extended.cpp -o /tmp/window-extended
+          /tmp/window-extended > /tmp/window-extended.csv
+          diff -u research/window-owner-product/extended.csv /tmp/window-extended.csv
