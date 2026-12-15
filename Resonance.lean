@@ -251,7 +251,7 @@ theorem distinct_cover_le (T S : Finset ℕ) (b : ℕ → ℕ) (D : ℕ)
     if ha : a ∈ T then Classical.choose (hc a ha) else (0,0)
   have he : ∀ a ∈ T, e a ∈ U ∧ a = F (e a) := by
     intro a ha
-    simpa only [e,dif_pos ha] using Classical.choose_spec (hc a ha)
+    simpa only [e,dite_eq_left ha] using Classical.choose_spec (hc a ha)
   have hinj : Set.InjOn e (T : Set ℕ) := by
     intro a ha c hc' hh
     calc
