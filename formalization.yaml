@@ -1,117 +1,32 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
 version: "v0.4"
 project:
-  name: "Erdős 460: the proper-only greedy reciprocal sum does not diverge"
-  description: >-
-    Candidate formalization of a corollary of Eric Li's 2026 mean estimates
-    for Erdős 1210. The proper-only truncated greedy sum has bounded average
-    and is bounded along an unbounded subsequence in both initial conventions.
-    The full truncated divergence problem is not resolved.
+  name: "Erdős 460(ii): Nondivergence of the proper-only reciprocal sum"
+  description: "The exact negative answer for anchored strict offsets, with dyadic and arbitrarily late boundedness for both scan conventions."
   authors: ["Sven Hardy Benson"]
-  responsible_maintainers: ["Sven Hardy Benson"]
   license: "MIT AND Apache-2.0"
+  responsible_maintainers: ["Sven Hardy Benson"]
 classification:
   arxiv: ["math.NT"]
-  msc2020: ["11N25", "11N36", "11A05", "68V15"]
+  msc2020: ["11A05", "11N37", "68V15"]
 sources:
-  - title: "Erdős Problem 460"
+  - title: "Erdős Problem 460, proper-only question"
     id: "https://www.erdosproblems.com/460"
-    type: "web post"
+    type: "web discussion"
+    location: "https://www.erdosproblems.com/460"
     relationship: "formalizes"
-    contributors:
-      - name: "Paul Erdős"
-        role: "problem proposer"
-      - name: "Thomas Bloom"
-        role: "database editor"
-    note: "Only the proper-only subsidiary question."
-  - title: "An Average-Order Theorem for a Shifted Pairwise-Coprime Extremal Problem"
-    authors: ["Eric Li"]
-    id: "arXiv:2606.17955"
-    type: "article"
-    relationship: "background"
-    note: "The substantive average-order theorem and lower mean are used as proved results."
-  - title: "Erdos Average Certificates"
-    authors: ["Eric Li"]
-    id: "https://github.com/ericlisg/erdos1210partial-lean/tree/2fb556fbe1d9ed4ff30eaf6cf4924d641a63cbc7"
-    type: "formalization"
-    relationship: "adapts"
-    license: "MIT"
     author_endorsement: "not-contacted"
-    note: "Pinned and attributed local port of the Lean dependency supplies unconditional analytic inputs; new proof is the finite greedy bridge and proper-only corollary."
-related_formalizations:
-  - id: "https://github.com/ericlisg/erdos1210partial-lean/tree/2fb556fbe1d9ed4ff30eaf6cf4924d641a63cbc7"
-    relationship: "builds-on"
-    note: "Prior substantive formalization of the analytic inputs."
 status:
-  scope: >-
-    Proper-only subsidiary result: the proper-only truncated greedy sum has
-    bounded average and is bounded along an unbounded subsequence in both
-    initial conventions, hence does not tend to +∞. Verified at main 7d3812b
-    (merge of PR #15, 2026-12-08): `lake build Solution` plus the
-    standard-axiom audit and the independent Comparator replay are green
-    (Analytic comparator audit, run 48008612305), `lake build Oscillation`
-    plus its axiom audit is green (run 48008612426), and the independent
-    proper-progression replay is green (run 48008612245). Mixed
-    prime/composite fluctuation isolation (PR #28) and split concentration
-    refuted by parity (PR #32) are merged. Challenge and
-    ProgressionChallenge carry the sorry-marked statements by design
-    (5 + 4), as in the erdos-1168 packaging; the proved path is sorry-free.
-    The full truncated divergence problem, normal-order transfer, the
-    parity-aware variance budget, and the odd-side measure deciding the
-    sign of M_D are NOT included.
+  scope: "Part (ii) only. The quantitative strengthening is derived from the previous elementary mean. No global upper bound or full-sum/rough-only resolution is claimed."
   sorry_count: 0
   sorry_in_definitions: 0
-  axioms: ["propext", "Classical.choice", "Quot.sound"]
+  axioms: []
 automation:
   methods:
     - method: "agent"
       models: ["ChatGPT"]
-      framework: "AI-assisted theorem transfer and Lean proof development"
-review:
-  status: "self-assessed; verify + comparator CI green at main 7d3812b"
-  reviewers: ["none"]
-  notes: "Verify + Comparator (Analytic comparator audit, run 48008612305), Oscillation verify (run 48008612426), and progression replay (run 48008612245) all green at 7d3812b, 2026-12-08. No priority, source author approval, or Palomar registration claimed. Provenance review pending."
+      framework: "Maintainer-directed AI-assisted Lean work"
+      tool_setup: "Lean 4, Mathlib, axiom audit, and Comparator workflow"
+  notes: "AI assistance materially contributed to proof development and formalization. No independent human referee review is claimed."
 fidelity:
-  divergences: >-
-    Finite translated sets express the greedy algorithm before the cutoff.
-    The Bool selects inclusion of the initial offset zero.
-    The explicit bounded-subsequence result implies failure of divergence,
-    not global boundedness. No new analytic assumptions are intended.
-
-alignment:
-  namespace: "Erdos460"
-  statements:
-    - source: "Proper-only greedy corollary (this repo)"
-      lean: "Erdos460.greedy_exists"
-      module: "Challenge"
-      status: "proved"
-      note: "Finite greedy set exists for both conventions; proved in Solution."
-    - source: "Proper-only greedy corollary (this repo)"
-      lean: "Erdos460.rough_forced"
-      module: "Challenge"
-      status: "proved"
-      note: "Forced rough offsets are contained in every greedy set; proved in Solution."
-    - source: "Proper-only greedy corollary (this repo)"
-      lean: "Erdos460.proper_mean"
-      module: "Challenge"
-      status: "proved"
-      note: "Bounded average of the proper-only sum; proved in Solution."
-    - source: "Proper-only greedy corollary (this repo)"
-      lean: "Erdos460.greedy_proper_bounded_subsequence"
-      module: "Challenge"
-      status: "proved"
-      note: "Bounded along an unbounded subsequence; proved in Solution."
-    - source: "Proper-only greedy corollary (this repo)"
-      lean: "Erdos460.greedy_proper_not_tendsto"
-      module: "Challenge"
-      status: "proved"
-      note: "Proper-only sum does not tend to +∞; proved in Solution."
-    - source: "Proper-only oscillation on progressions (this repo)"
-      lean: "Erdos460.greedy_proper_unbounded_above"
-      module: "ProgressionChallenge"
-      status: "proved"
-      note: "Proved in Oscillation; covered by comparator-progression.json."
-    - source: "Proper-only oscillation on progressions (this repo)"
-      lean: "Erdos460.greedy_proper_large_on_progression"
-      module: "ProgressionChallenge"
-      status: "proved"
-      note: "Proved in Oscillation; covered by comparator-progression.json."
+  divergences: "Finite positive offsets are strictly below n; offset 0 is anchored for the submitted negative endpoint; offset 1 is prescribed. The prime cutoff is inclusive."

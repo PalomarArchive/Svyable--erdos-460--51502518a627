@@ -1,6 +1,0 @@
-.lake/
-*.olean
-*.ilean
-*.trace
-__pycache__/
-axioms.log

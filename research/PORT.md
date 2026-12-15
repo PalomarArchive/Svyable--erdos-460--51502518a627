@@ -1,3 +1,0 @@
-# Lean 4.36 port
-
-Li source: ericlisg/erdos1210partial-lean@2fb556fbe1d9ed4ff30eaf6cf4924d641a63cbc7. PNT: AlexKontorovich/PrimeNumberTheoremAnd@b47896b36cc6e36559189281330930ecf25fae7a. 35 modules from the successful 4.32 dependency build, with converted module headers. SieveDimension uses the renamed nonnegative finite-product inequality. ExponentialIntegral imports a local Apache-2.0 port of PVIdentity, which adds the missing log import and explicitly rewrites the indicator integrability goal. No mathematical conclusions are weakened; no certification is claimed until exact-head build and replay pass.

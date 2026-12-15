@@ -1,0 +1,59 @@
+name: Exact FC Erdős 460(ii) certificate
+on:
+  push:
+    branches:
+      - research/460-fc-proper-negation
+      - palomar/erdos460-ii
+  pull_request:
+    paths:
+      - 'FC460*.lean'
+      - 'comparator-fc460.json'
+      - '.github/workflows/fc460-proper.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Build and audit exact declarations
+        shell: bash
+        run: |
+          set -euxo pipefail
+          lake build FC460Bridge
+          lake env lean -DwarningAsError=true FC460Reference.lean
+          lake env lean -DwarningAsError=true FC460Bridge.lean | tee fc460-axioms.log
+          python3 - <<'PY'
+          import re
+          text = open("fc460-axioms.log").read()
+          rows = re.findall(r"depends on axioms: \[([^\]]*)\]", text)
+          assert len(rows) == 5, text
+          for row in rows:
+              assert {x.strip() for x in row.split(",")} <= {"propext", "Classical.choice", "Quot.sound"}, row
+          PY
+      - name: Independent kernel Comparator replay
+        shell: bash
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y bubblewrap
+          python3 - "$(lean --print-prefix)" <<'PY'
+          import json, sys
+          cfg = json.load(open("comparator-fc460.json"))
+          cfg.pop("enable_nanoda", None)
+          cfg["external_kernels"] = {k:[sys.argv[1]+"/bin/"+v] for k,v in {"nanoda":"nanoda_bin","con-ron":"con-ron"}.items()}
+          json.dump(cfg,open("/tmp/fc460-comparator.json","w"))
+          PY
+          lake comparator --config /tmp/fc460-comparator.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fc460-standard-axioms
+          path: fc460-axioms.log

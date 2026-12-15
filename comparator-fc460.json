@@ -1,0 +1,21 @@
+{
+  "challenge_module": "FC460Challenge",
+  "solution_module": "FC460Bridge",
+  "definition_names": [
+    "FCReference.Erdos460.greedyPrefix",
+    "FCReference.Erdos460.selected",
+    "FCReference.Erdos460.Proper",
+    "FCReference.Erdos460.properSum"
+  ],
+  "theorem_names": [
+    "FCReference.Erdos460.erdos_460_parts_ii_neg",
+    "FCReference.Erdos460.properSum_dyadic",
+    "FCReference.Erdos460.properSum_frequently_le"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
