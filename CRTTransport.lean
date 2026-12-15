@@ -69,9 +69,7 @@ theorem image_residues (Q : Finset ℕ) (hp : ∀ q ∈ Q, q.Prime) :
   have hcard : ((Finset.range (modulus Q)).image (residues Q)).card = modulus Q := by
     rw [show ((Finset.range (modulus Q)).image (residues Q)).card =
         (Finset.range (modulus Q)).card by
-          first
-          | exact Finset.card_image_of_injOn (residues_injOn Q hp)
-          | exact Finset.card_image_iff.mpr (residues_injOn Q hp)]
+          exact Finset.card_image_of_injOn (residues_injOn Q hp)]
     simp
   apply Finset.eq_of_subset_of_card_le hsub
   rw [card_assignments_eq_modulus, hcard]
@@ -130,9 +128,7 @@ theorem residueEvent_card (Q : Finset ℕ) (hp : ∀ q ∈ Q, q.Prime)
       he
   have hc : ((residueEvent Q E).image (residues Q)).card =
       (residueEvent Q E).card := by
-    first
-    | exact Finset.card_image_of_injOn hi
-    | exact Finset.card_image_iff.mpr hi
+    exact Finset.card_image_of_injOn hi
   rw [himage] at hc
   exact hc.symm
 
@@ -287,7 +283,9 @@ theorem integer_event_discrepancy (Q : Finset ℕ)
   have hsmall1 : (r:ℝ)*(E.card:ℝ)/(M:ℝ) ≤ (r:ℝ) := by
     rw [mul_div_assoc]
     simpa only [mul_one] using mul_le_mul_of_nonneg_left hfrac1 (Nat.cast_nonneg r)
-  have hN : (N:ℝ) = (k:ℝ)*(M:ℝ)+(r:ℝ) := by exact_mod_cast hsplit
+  have hN : (N:ℝ) = (k:ℝ)*(M:ℝ)+(r:ℝ) := by
+    have hcast := congrArg (fun n : ℕ => (n : ℝ)) hsplit
+    simpa only [Nat.cast_add, Nat.cast_mul] using hcast
   have hcalc : (N:ℝ)*(E.card:ℝ)/(M:ℝ) =
       (k:ℝ)*(E.card:ℝ)+(r:ℝ)*(E.card:ℝ)/(M:ℝ) := by
     rw [hN, add_mul, add_div, mul_right_comm (k:ℝ) (M:ℝ) (E.card:ℝ),
