@@ -145,7 +145,8 @@ By A plus the proper mean, at most N/4 endpoints have
 P+R_{<=K_N}>8C(K_N+1). By B, at most o(N) have R_{>U_N}>1.
 Consequently for all large N, at least N/2 endpoints satisfy
 e_N(n)<g_N/2: 8C(K_N+1)+1<=g_N/4+8C+1<g_N/2
-eventually. Define this actual pointwise hard set H_N.
+eventually. Define H_N to be the set of ALL endpoints n in this block
+with e_N(n) < g_N/2. Thus |H_N| >= N/2.
 
 If W(n)>=g_N on the entire block then b_N(n)>g_N/2 for EVERY
 n in H_N. Conversely if b_N(n)>=g_N/2 on EVERY n in H_N, then
