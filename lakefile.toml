@@ -57,6 +57,10 @@ name = "WeightedDivisorBudget"
 roots = ["WeightedDivisorBudget"]
 
 [[lean_lib]]
+name = "DeadlineWall"
+roots = ["DeadlineWall"]
+
+[[lean_lib]]
 name = "UnequalCutoff"
 roots = ["UnequalCutoff"]
 
@@ -67,7 +71,3 @@ roots = ["ConsolidatedSieve"]
 [[lean_lib]]
 name = "OffsetTransport"
 roots = ["OffsetTransport"]
-
-[[lean_lib]]
-name = "DeadlineWall"
-roots = ["DeadlineWall"]
