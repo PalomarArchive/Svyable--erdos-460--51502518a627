@@ -30,7 +30,7 @@ theorem allowed_inter (q d e : ℕ) (a b : Bool) :
   ext x
   cases a <;> cases b <;>
     simp [allowed, oneAllowed, twoAllowed, Finset.mem_erase]
-  all_goals tauto
+  tauto
 
 theorem joint_eq_inter (Q : Finset ℕ) (d e : ℕ) (A B : ℕ → Bool) :
     jointAssignments Q d e A B = event Q d A ∩ event Q e B := by
