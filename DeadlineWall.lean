@@ -197,7 +197,7 @@ theorem envelope_mean :
       _ ≤ max B 0 * Real.sqrt N := hb
       _ = D * Real.sqrt N * Real.log 2 := by
         dsimp [D]
-        field_simp <;> ring
+        field_simp
   have hsqrt : 1 ≤ Real.sqrt (N : ℝ) := by
     simpa using Real.sqrt_le_sqrt hn1
   have hsquare := Real.sq_sqrt hn0
