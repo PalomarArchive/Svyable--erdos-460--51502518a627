@@ -1,0 +1,59 @@
+name: Quarter-rough owner-wheel audit
+on:
+  push:
+    paths:
+      - 'research/owner-wheel/**'
+      - 'research/quarter-rough/**'
+      - 'research/half-rough-reserve/**'
+      - '.github/workflows/owner-wheel.yml'
+  pull_request:
+    paths:
+      - 'research/owner-wheel/**'
+      - 'research/quarter-rough/**'
+      - 'research/half-rough-reserve/**'
+      - '.github/workflows/owner-wheel.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned Lean 4.33.1 and Mathlib
+        run: |
+          set -euo pipefail
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.33.1
+          export PATH="$HOME/.elan/bin:$PATH"
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          git init "$RUNNER_TEMP/mathlib"
+          cd "$RUNNER_TEMP/mathlib"
+          git remote add origin https://github.com/leanprover-community/mathlib4.git
+          git fetch --depth=1 origin 0df444a360eaa60ab8c11dca51a86af692955474
+          git checkout --detach FETCH_HEAD
+          lake exe cache get Mathlib/Data/Nat/Prime/Basic.lean Mathlib/Data/Nat/PrimeFin.lean Mathlib/Data/Nat/GCD/Basic.lean Mathlib/Data/Rat/Defs.lean Mathlib/Algebra/Order/BigOperators/Group/Finset.lean Mathlib/Algebra/Order/Field/Basic.lean Mathlib/Tactic/NormNum.lean Mathlib/Tactic/Linarith.lean Mathlib/Tactic/GCongr.lean Mathlib/Tactic/Ring.lean Mathlib/Data/Finset/Card.lean
+      - name: Check proof and transitive axioms
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/proof"
+          cp "$GITHUB_WORKSPACE/research/half-rough-reserve/HalfRough.lean" "$RUNNER_TEMP/proof/"
+          cp "$GITHUB_WORKSPACE/research/quarter-rough/QuarterRough.lean" "$RUNNER_TEMP/proof/"
+          cp "$GITHUB_WORKSPACE/research/owner-wheel/OwnerWheel.lean" "$RUNNER_TEMP/proof/"
+          cd "$RUNNER_TEMP/proof"
+          export LEAN_PATH="$PWD:$(printf '%s:' "$RUNNER_TEMP"/mathlib/.lake/build/lib/lean "$RUNNER_TEMP"/mathlib/.lake/packages/*/.lake/build/lib/lean)"
+          lean -DwarningAsError=true -o HalfRough.olean HalfRough.lean
+          lean -DwarningAsError=true -o QuarterRough.olean QuarterRough.lean
+          lean -DwarningAsError=true OwnerWheel.lean | tee "$RUNNER_TEMP/quarter-rough.log"
+          python3 - <<'PY'
+          import os, re
+          text = open(os.environ['RUNNER_TEMP'] + '/quarter-rough.log').read()
+          rows = re.findall(r"'Erdos460\.HalfRough\.(\w+)' depends on axioms: \[([^\]]*)\]", text)
+          expected = {'owner_interval_capacity', 'primorial_owner_transfer', 'owner_wheel',
+                      'owner_wheel_three', 'owner_wheel_three_spacing', 'owner_twin_cofactors'}
+          assert len(rows) == len(expected) and {k for k, _ in rows} == expected
+          assert all(set(a.split(', ')) <= {'propext','Classical.choice','Quot.sound'} for _, a in rows)
+          PY
+      - name: Independent strict-prefix checks
+        run: |
+          python3 research/owner-wheel/replay.py
+          python3 -O research/owner-wheel/replay.py
+
