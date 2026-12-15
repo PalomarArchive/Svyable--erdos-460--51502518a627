@@ -1,0 +1,24 @@
+name: Three-owner wheel exact-head audit
+on:
+  pull_request:
+    paths:
+      - 'research/three-owner-wheel/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/three-owner-wheel.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-three-owner-wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - run: bash research/three-owner-wheel/check.sh

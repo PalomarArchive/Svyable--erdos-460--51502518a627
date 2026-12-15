@@ -1,0 +1,32 @@
+name: Joint compression certificate
+on:
+  pull_request:
+    paths:
+      - 'research/joint-compression/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - 'research/delay-ownership/**'
+      - 'research/weighted-reuse/**'
+      - '.github/workflows/joint-compression.yml'
+  push:
+    paths:
+      - 'research/joint-compression/**'
+      - '.github/workflows/joint-compression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+          echo "ELAN_TOOLCHAIN=$(cat lean-toolchain)" >> "$GITHUB_ENV"
+      - name: Kernel audit
+        run: bash research/joint-compression/check.sh
+      - name: Independent exact controls
+        run: python3 -O research/joint-compression/replay.py

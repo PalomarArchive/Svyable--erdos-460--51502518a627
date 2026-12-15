@@ -1,0 +1,72 @@
+name: Centered rough finite kernel audit
+
+on:
+  push:
+    paths:
+      - 'CenteredBracketing.lean'
+      - 'ExactSieveRows.lean'
+      - 'SieveCounts.lean'
+      - 'SieveMoments.lean'
+      - 'WeightedDivisorBudget.lean'
+      - 'research/centered-rough/**'
+      - '.github/workflows/centered-rough-finite.yml'
+  pull_request:
+    paths:
+      - 'CenteredBracketing.lean'
+      - 'ExactSieveRows.lean'
+      - 'SieveCounts.lean'
+      - 'SieveMoments.lean'
+      - 'WeightedDivisorBudget.lean'
+      - 'research/centered-rough/**'
+      - '.github/workflows/centered-rough-finite.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  finite-kernels:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: research/centered-rough
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            research/centered-rough/.lake/packages
+            ~/.cache/mathlib
+          key: ${{ runner.os }}-${{ runner.arch }}-centered-rough-lean436-fc4f59e-v1
+      - name: Fetch pinned Mathlib artifacts
+        run: |
+          set -euo pipefail
+          lake exe cache get
+          test "$(git -C .lake/packages/mathlib rev-parse HEAD)" = fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+          git diff --exit-code -- lake-manifest.json
+      - name: Compile current source and audit transitive axioms
+        run: |
+          set -euo pipefail
+          lake build CenteredBracketing ExactSieveRows
+          lake env lean -DwarningAsError=true ../../CenteredBracketing.lean | tee bracketing-axioms.log
+          lake env lean -DwarningAsError=true ../../ExactSieveRows.lean | tee row-axioms.log
+          python3 audit_axioms.py bracketing-axioms.log row-axioms.log
+          git rev-parse HEAD | tee verified-head.txt
+      - name: Exact positive, boundary, and falsifier replay
+        run: |
+          python3 check_finite.py
+          python3 -O check_finite.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: centered-rough-finite-evidence
+          path: |
+            research/centered-rough/*-axioms.log
+            research/centered-rough/verified-head.txt

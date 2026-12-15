@@ -1,0 +1,13 @@
+'Erdos460.DelayOwnership.prime_factor_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DelayOwnership.earlier_hit_blocker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.DelayOwnership.repeat_dvd_index_gap' depends on axioms: [propext, Quot.sound]
+'Erdos460.DelayOwnership.no_blocker_reuse_nearby' depends on axioms: [propext, Quot.sound]
+'Erdos460.DelayOwnership.chronological_window_injection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.PairCapacity.hit_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.PairCapacity.hit_pair_stride' depends on axioms: [propext, Quot.sound]
+'Erdos460.PairCapacity.owner_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.PairCapacity.pair_capacity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.PairCapacity.arithmetic_reuse_control' depends on axioms: [propext]
+PASS: 10 audited declarations (5 new), standard axioms only
+PASS 500 even anchors; 21357 pairs; 24332 incidences; 2329 repeated; 529 tight; first (106, 1, 95, 3, 11, [7, 73])
+PASS 500 even anchors; 21357 pairs; 24332 incidences; 2329 repeated; 529 tight; first (106, 1, 95, 3, 11, [7, 73])

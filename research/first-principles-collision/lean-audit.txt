@@ -1,0 +1,29 @@
+Local command: lean +leanprover/lean4:v4.36.0 -DwarningAsError=true -o FirstPrinciples.olean FirstPrinciples.lean
+Mathlib: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+Checked source blob: ec1ffce4659c499d7e07d3c36897f7d3a85a6116
+Compiler exit: 0
+
+'Erdos460.FirstPrinciples.anchor_zero' depends on axioms: [propext, Quot.sound]
+'Erdos460.FirstPrinciples.shift' depends on axioms: [propext, Quot.sound]
+'Erdos460.FirstPrinciples.rejected_has_earlier_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.earlier_exclusion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.deep_forced' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.smooth_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.pair_residue' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.fibre_square_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.weighted_collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.divergence_iff_no_bounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.forced_le_S' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.joint_le_S' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.shifted_weight_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.shifted_weight_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.anchored_iff_unanchored' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.forced_implies_full' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.controls' does not depend on any axioms
+'Erdos460.FirstPrinciples.mem_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.rows_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.residue_of_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.arithmetic_collision_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.selected_owner_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.actual_collision_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.FirstPrinciples.lifted_prime_selected' depends on axioms: [propext, Classical.choice, Quot.sound]

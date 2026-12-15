@@ -53,7 +53,7 @@ theorem harmonic_block_lower (a : ℕ) (ha : 0 < a) :
       · exact_mod_cast (Finset.mem_Ico.mp hd).2.le
 
 theorem harmonic_dyadic_lower (ell : ℕ) :
-    (ell:ℝ)/2 ≤ ∑ d ∈ Finset.Ico 1 (2^ell), 1/(d:ℝ) := by
+    (ell:ℝ)/2 ≤ ∑ d ∈ Finset.Ico 1 ((2:ℕ)^ell), 1/(d:ℝ) := by
   induction ell with
   | zero => norm_num
   | succ ell ih =>
@@ -222,7 +222,7 @@ theorem minFac_level_sum_le (N : ℕ) :
     have hKR : (K:ℝ)/(B:ℝ) ≤ 3 := by
       apply (div_le_iff₀ hBR).mpr
       exact_mod_cast hKB
-    have hgeom : (∑ j ∈ Finset.range K, 1/(((2:ℕ)^j):ℝ)) ≤ 2 := by
+    have hgeom : (∑ j ∈ Finset.range K, 1/(↑((2:ℕ)^j):ℝ)) ≤ 2 := by
       calc
         _ = ∑ j ∈ Finset.range K, (1/2:ℝ)^j := by
           apply Finset.sum_congr rfl
@@ -234,9 +234,9 @@ theorem minFac_level_sum_le (N : ℕ) :
           linarith
     have hs : (∑ j ∈ Finset.range K, 1/((min (2^j) B:ℕ):ℝ)) ≤ 5 := by
       calc
-        _ ≤ ∑ j ∈ Finset.range K, (1/(((2:ℕ)^j):ℝ)+1/(B:ℝ)) :=
-          Finset.sum_le_sum (fun j _ ↦ reciprocal_min_le (by positivity) hB)
-        _ = (∑ j ∈ Finset.range K, 1/(((2:ℕ)^j):ℝ)) + (K:ℝ)/(B:ℝ) := by
+        _ ≤ ∑ j ∈ Finset.range K, (1/(↑((2:ℕ)^j):ℝ)+1/(B:ℝ)) :=
+          Finset.sum_le_sum (fun j _ ↦ reciprocal_min_le (a := 2^j) (by positivity) hB)
+        _ = (∑ j ∈ Finset.range K, 1/(↑((2:ℕ)^j):ℝ)) + (K:ℝ)/(B:ℝ) := by
           rw [Finset.sum_add_distrib]
           simp [Finset.sum_const,nsmul_eq_mul,div_eq_mul_inv]
         _ ≤ _ := by linarith
