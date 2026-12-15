@@ -275,11 +275,11 @@ theorem integer_event_discrepancy (Q : Finset ℕ)
     rw [card_assignments_eq_modulus] at h
     exact h
   have hcr : (E.card:ℝ) ≤ M := by exact_mod_cast hc
-  have hfrac0 : 0 ≤ (E.card:ℝ)/(M:ℝ) := div_nonneg (by positivity) hMr.le
+  have hfrac0 : 0 ≤ (E.card:ℝ)/(M:ℝ) := div_nonneg (Nat.cast_nonneg E.card) hMr.le
   have hfrac1 : (E.card:ℝ)/(M:ℝ) ≤ 1 := (div_le_iff₀ hMr).2 (by rw [one_mul]; exact hcr)
   have hsmall0 : 0 ≤ (r:ℝ)*(E.card:ℝ)/(M:ℝ) := by
     rw [mul_div_assoc]
-    exact mul_nonneg (by positivity) hfrac0
+    exact mul_nonneg (Nat.cast_nonneg r) hfrac0
   have hsmall1 : (r:ℝ)*(E.card:ℝ)/(M:ℝ) ≤ (r:ℝ) := by
     rw [mul_div_assoc]
     simpa only [mul_one] using mul_le_mul_of_nonneg_left hfrac1 (Nat.cast_nonneg r)
