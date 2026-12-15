@@ -1,0 +1,7 @@
+'Erdos460.Acquisition.ThreeOwner.genuine_fixture' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.ThreeOwner.exclusion_controls' depends on axioms: [propext]
+'Erdos460.Acquisition.ThreeOwner.b_selected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.ThreeOwner.no_before_b' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.ThreeOwner.after_b_iff_rough' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.ThreeOwner.selected_shift_smooth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.Acquisition.ThreeOwner.quarter_row' depends on axioms: [propext, Classical.choice, Quot.sound]

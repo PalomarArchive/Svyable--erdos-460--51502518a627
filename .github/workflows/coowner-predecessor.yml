@@ -1,0 +1,30 @@
+name: Coowner predecessor audit
+on:
+  pull_request:
+    paths:
+      - 'research/coowner-predecessor/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/coowner-predecessor.yml'
+      - 'lean-toolchain'
+  push:
+    paths:
+      - 'research/coowner-predecessor/**'
+      - 'research/AcquisitionFixedPoint.lean'
+      - '.github/workflows/coowner-predecessor.yml'
+      - 'lean-toolchain'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat lean-toolchain)"
+      - name: Replay and audit
+        run: bash research/coowner-predecessor/check.sh

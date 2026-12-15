@@ -1,0 +1,4 @@
+'Erdos460.HalfWall.unique_blocker' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.HalfWall.band_unbounded' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.HalfWall.unbounded_sharp_half_wall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Erdos460.HalfWall.arbitrarily_high_sharp_row' depends on axioms: [propext, Classical.choice, Quot.sound]

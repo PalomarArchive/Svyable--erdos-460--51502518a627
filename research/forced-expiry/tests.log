@@ -1,0 +1,7 @@
+primorial Y=5: expiry=1.033333333, drop=0.750000000
+primorial Y=7: expiry=1.176190476, drop=0.932167832
+primorial Y=11: expiry=1.267099567, drop=1.035874667
+primorial Y=13: expiry=1.344022644, drop=1.112992984
+primorial Y=17: expiry=1.402846173, drop=1.173837223
+primorial Y=19: expiry=1.455477752, drop=1.226377045
+PASS: 140384 exact finite checks, prime divisor falsifier, square boundary, actual 29->30 drop

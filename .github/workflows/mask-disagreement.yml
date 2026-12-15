@@ -1,0 +1,49 @@
+name: Same-endpoint mask disagreement audit
+on:
+  push:
+    branches: [research/460-mask-disagreement-budget]
+  pull_request:
+    paths:
+      - research/MaskDisagreement.lean
+      - research/mask_disagreement_replay.py
+      - research/MaskDisagreement.md
+      - .github/workflows/mask-disagreement.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Pin and build dependency
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.36.0"
+          lake build Finite
+      - name: Check new module and transitive axioms
+        run: |
+          set -euo pipefail
+          ! grep -nE '\b(sorry|admit|axiom)\b' research/MaskDisagreement.lean
+          lake env lean research/MaskDisagreement.lean 2>&1 | tee mask-audit.log
+          python3 - <<'PY'
+          import re
+          s=open("mask-audit.log").read()
+          rows=re.findall(r"depends on axioms: \[([^\]]*)\]",s)
+          assert len(rows)+s.count("does not depend on any axioms")==19,s
+          for row in rows:
+              assert {x.strip() for x in row.split(",")} <= {"propext","Classical.choice","Quot.sound"},row
+          PY
+      - name: Exact arithmetic replay in both modes
+        run: |
+          set -euo pipefail
+          sha256sum research/mask_disagreement_replay.py
+          python3 research/mask_disagreement_replay.py
+          python3 -O research/mask_disagreement_replay.py

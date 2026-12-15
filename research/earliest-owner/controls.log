@@ -1,0 +1,5 @@
+Y=2 q=3 p=5 K=8 D=83 n_bits=107 earliest=3 q*weight=670804753792/953736592809
+Y=3 q=5 p=7 K=6 D=257 n_bits=343 earliest=5 q*weight=285314502288/1047627384779
+Y=5 q=7 p=11 K=3 D=997 n_bits=1378 earliest=7 q*weight=8580369/224104663
+Y=7 q=11 p=13 K=1 D=2741 n_bits=3881 earliest=11 q*weight=11/2741
+PASS: four exact CRT controls, actual earliest-owner scan

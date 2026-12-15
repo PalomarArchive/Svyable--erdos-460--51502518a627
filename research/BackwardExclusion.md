@@ -1,0 +1,15 @@
+# Backward exclusion and multiplier deadlines (written finite theorem)
+Base: f1f50e81bb4cd59aa74103974ea60395b4770859. Anchored strict prefix only. Finite proof candidate; no claim of divergence, bounded subsequence, priority, or verified Lean before exact-head CI.
+
+Let A include offset zero. If selected a conflicts with c<a, then c cannot be selected. Its earlier rejection witness is a prime q shared with selected b<c. Since a was selected after b, q does not divide n-a. Subtract: q divides c-b but not a-c, and q <= c-b. This remains true for b=0. In translated coordinates m=n-a and x=n-c, x=n is impossible. Thus a proposed selected m is excluded if some earlier conflicting x has every prime divisor q<=n-x also dividing m. This is an arithmetic necessary condition, not a sufficient condition for selection.
+
+For p dividing n-a, put c=a-kp. Every positive earlier c of this form is rejected. For each witness owner b and prime q, k is restricted by q != p, q not dividing k, q not dividing a-b, q dividing a-b-kp, and 1<=k<=floor((a-b-q)/p). Hence each (b,q) covers a single nonzero residue class in this truncated interval. In particular, two k assigned the same q differ by a multiple of q. Distinctness is false: at n=20, offset 11 (translate 9) has predecessors 8 and 2, both necessarily blocked by prime 2 of anchor 20. The Python replay checks that no smaller endpoint exhibits a repeated witness on one progression. This is a finite computation only.
+
+Prime multiplier deadline: if selected m>1 and p is prime with pm<=n, then pm conflicts with m and cannot equal n. Apply backward exclusion to x=pm. The witness q divides pm but not m, hence q=p. Its owner y is strictly larger than pm. In particular if p divides m then pm>n. This uses the genuine chronological rule; mere pairwise coprimality does not imply it.
+
+## Hypothesis ledger and next flip
+- Finite theorem uses only anchored Greedy true n A and the indicated membership, order, divisibility, and primality hypotheses.
+- No average, density, CRT-height estimate, or analytic sieve input is used.
+- For fixed selected a and p dividing n-a, K=floor((a-1)/p) must be covered by the union of the above owner-prime residue classes. Counting classes gives a necessary capacity inequality, not a sufficient condition: if K_{b,q}=max(0,floor((a-b-q)/p)), then K <= sum_{b,q} ceil(K_{b,q}/q), over b<a selected and q|n-b prime distinct from p. The exact union constraint is stronger than the sum of capacities.
+- Missing flip: under bounded reciprocal weight, rule out such simultaneous coverage at arbitrarily large *actual* n, or construct actual endpoints with controlled full tail. The local constraints and their count do not prove this uniform statement; for near-endpoint translates the multiplier theorem may be vacuous. No analytic wrapper is claimed.
+- Reproduce: lake build Finite; lake env lean research/BackwardExclusion.lean; python3 research/backward_exclusion_replay.py. Audit only after exact-head run passes. No upstream, merge or registry action.

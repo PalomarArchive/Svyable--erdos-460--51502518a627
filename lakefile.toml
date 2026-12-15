@@ -69,5 +69,9 @@ name = "OffsetTransport"
 roots = ["OffsetTransport"]
 
 [[lean_lib]]
+name = "ElementaryCharge"
+roots = ["ElementaryCharge"]
+
+[[lean_lib]]
 name = "PrimeCapacity"
 roots = ["PrimeCapacity"]

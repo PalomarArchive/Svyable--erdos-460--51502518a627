@@ -1,0 +1,6 @@
+'Erdos460.Acquisition.Mandatory.earlier_gap' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.Mandatory.rough_forced' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.Mandatory.mandatory_witness' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.Mandatory.rough_mandatory' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.Mandatory.assignment_forced' depends on axioms: [propext, Quot.sound]
+'Erdos460.Acquisition.Mandatory.distinct_mandatory_fibre' depends on axioms: [propext, Quot.sound]

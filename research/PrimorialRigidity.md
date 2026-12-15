@@ -1,5 +1,35 @@
 # Primorial rigidity, convention conjugacy, and the first escape band
 
+## Lean-certified finite core (December 12, 2026)
+
+`research/PrimorialRigidity.lean` imports the actual strict anchored
+`AcquisitionFixedPoint.selected`, not a relaxed prime-owner assignment.
+Lean 4.36.0 compiles twelve named declarations with warnings fatal;
+`#print axioms` reports only `propext`, `Classical.choice`, `Quot.sound`.
+The reproducible `bash research/check-primorial-rigidity.sh` regenerates
+the parent `.olean` and audits names and transitive axioms; dedicated
+exact-source CI is in `.github/workflows/primorial-rigidity.yml`.
+
+Certified mathematical consequences for **every** integer endpoint
+`D<n` are:
+
+- All selected positive offsets through `D` are exactly `{1}` iff every
+  prime `p<=D` divides `n` (`exact_positive_prefix_iff`, `D>=1`).
+- With `Q(D)=product_{p<=D} p`, this is equivalent to `Q(D)|n`;
+  consequently the endpoint satisfies `Q(D)<=n`.
+- If `p<n` is prime, `p\nmid n`, and every smaller prime divides `n`,
+  then `p` is selected and no offset `2<=a<p` is selected
+  (`first_escape`).
+
+The strong induction crucially uses **actual greedy chronology**:
+when `p` is the first missing prime, all earlier selected offsets
+are either 0 or 1, and neither can block `p`. This is an exact
+prefix-height obstruction to compactness or fixed-window arguments.
+It does **not** prove any lower bound for the escaping reciprocal tail,
+the full first-escape **band**, or pointwise divergence of the full sum.
+The prior written results below are unchanged outside the certified
+three conclusions. No originality claim or external registration is made.
+
 2026-12-07. Elementary written proof candidates following ReflectionDescent.md. These are partial results, not a resolution of full truncated divergence. No RH/GRH assumption. No novelty or Lean certification claimed.
 
 Let G_1(n) record positive selected offsets with initial zero included, and G_0(n) those without. Write W_i(n) for the full truncated reciprocal sum and P_i(n) for the proper-only sum. Write Q(D)=product of primes <=D. The offset 1 is always selected for n>=2.
@@ -47,3 +77,72 @@ A direct Python gcd scan checked n=2,...,500: 499 exact conjugacy and proper bou
 ## Scope / next gate
 
 The exact-prefix characterization addresses a narrower obstruction than arbitrary bounded full weight. To close the full question one must control all escaping mass at cutoffs growing with n; the first escape weight can tend to zero. The earlier mean-order, forced-rough, and reflection-descent results do not provide that control. Formalize the exact conjugacy and prime-induction lemmas in Lean and perform prior-art review before claiming novelty. Related statements and discussion: https://www.erdosproblems.com/forum/thread/460 and https://www.ulam.ai/research/erdos-460-v2.pdf (unrestricted divergence versus truncated lower bounds).
+
+
+## Backward shadow rigidity and sparse-prefix certificates (December 12)
+
+**Lean-certified, unconditional finite extension.** For a strict anchored
+greedy prefix through D, define the geometric candidate relation
+`ShadowCandidate n D a q b` by:
+q prime, b<a, b selected, q divides a-b, and b is the unique
+selected c<=D with q dividing |a-c|. The endpoint residue is not
+assumed in that definition.
+
+The exact equivalence `rejection_iff_shadow` states that for a<n and a<=D,
+a is rejected iff a geometric candidate (q,b) has q dividing n-a.
+The forward direction uses genuine pairwise coprimality of all selected
+marks, including those later than a. If two selected marks have offsets
+congruent to a mod q, that residue cannot be realized by n. The reverse
+direction requires b<a and therefore preserves actual chronological
+ownership. No later selection is claimed to be a blocker itself.
+
+`singleton_shadow_residue` gives both q | n-a and q | n-b and selection
+of b when the residual candidate set is a singleton after excluding
+known anchor primes from positive owners. `shadow_infers_anchor` uses
+a rejected offset with just one prime factor and a certificate eliminating
+all positive candidates: that prime must divide n.
+
+`AnchorTrace` composes these deductions on one actual prefix, starting
+with no known factors of n. `trace_sound`, `trace_modulus` and
+`trace_height` certify that every inferred label is prime and divides n;
+for a duplicate-free trace L, prod(L) divides n and prod(L)<=n (n>0).
+This is a lower bound on the endpoint height for **arbitrary actual
+sparse prefixes**, not just a wholly suppressed prefix.
+
+### Exact witness and falsifier
+
+For every n>13, if offsets 2 and 7 are rejected and 13 is selected,
+then 14 divides n (`sparse_prefix_fourteen_dvd`). In the actual n=14
+history, (q,b)=(3,1) survives the geometric candidate test for rejected
+offset 7 at cutoff 7, but is ruled out at cutoff 13. This is kernel
+certified by `n14_late_shadow_control`; the full inferred trace [7,2]
+is certified by `n14_trace_control`. Without the later selection
+hypothesis the inference is false at n=16: both 2 and 7 are rejected,
+13 is rejected and 14 does not divide n
+(`n16_missing_shadow_falsifier`).
+
+### Verification
+
+The clean audit recompiles the parent and the full extension with
+Lean 4.36.0, warning-as-error, and checks 28 named transitive axiom
+reports (12 existing + 16 new) against the standard-only whitelist.
+No admissions or custom axioms. Both ordinary and optimized Python
+independently replay gcd and factor-owner histories, compare exact
+blocker sets, and verify the earlier-only versus later-shadow closures.
+Observed: 2,224 actual prefixes, 86,336 rejected rows, 143,078 actual
+blocker incidences, 12,989 singleton geometric candidate rows,
+103 additional inferred primes in 98 strictly improved prefixes.
+These counts are finite regression evidence, not asymptotic estimates.
+
+Reproduce: `bash research/check-primorial-rigidity.sh`.
+
+### Exact wall
+
+A bounded reciprocal sum does not yet force a large enough inferred
+anchor modulus. To resolve the original divergence problem, one needs
+a same-endpoint bound that, on every hypothesized bounded-full-cost
+sequence, either forces an inferred product exceeding n or proves
+unbounded escaping reciprocal mass. The new trace gives a certified
+way to turn such an arithmetic statement into a contradiction; it
+does not prove that asymptotic premise. Neither a bounded-full-cost
+sequence nor divergence is established. No historical priority claim.

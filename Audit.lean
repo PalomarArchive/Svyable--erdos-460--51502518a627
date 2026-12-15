@@ -1,5 +1,6 @@
 module
 import OffsetTransport
+import ElementaryCharge
 #print axioms Erdos460.greedy_exists
 #print axioms Erdos460.rough_forced
 #print axioms Erdos460.proper_forced_of_multiple
@@ -43,3 +44,12 @@ import OffsetTransport
 #print axioms Erdos460.truncatedProperWeight_eq_properWeight
 #print axioms Erdos460.canonical_truncatedProper_unbounded
 #print axioms Erdos460.canonical_truncatedFull_unbounded
+#print axioms Erdos460.ElementaryCharge.proper_minFac_spec
+#print axioms Erdos460.ElementaryCharge.minFac_injOn_proper
+#print axioms Erdos460.ElementaryCharge.mem_farTerms
+#print axioms Erdos460.ElementaryCharge.mem_nearTerms
+#print axioms Erdos460.ElementaryCharge.proper_split
+#print axioms Erdos460.ElementaryCharge.far_weight_le_prime_budget
+#print axioms Erdos460.ElementaryCharge.near_row_le_offset_budget
+#print axioms Erdos460.ElementaryCharge.near_prefix_le_translate_budget
+#print axioms Erdos460.ElementaryCharge.proper_prefix_le_charging_budgets

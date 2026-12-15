@@ -1,0 +1,42 @@
+name: Owner excess dual audit
+on:
+  push:
+    paths:
+      - 'research/owner-excess-dual/**'
+      - '.github/workflows/owner-excess-dual.yml'
+  pull_request:
+    paths:
+      - 'research/owner-excess-dual/**'
+      - '.github/workflows/owner-excess-dual.yml'
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Lean
+        run: |
+          curl -fsSL https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Compile and check transitive axioms
+        run: |
+          set -euo pipefail
+          lean -DwarningAsError=true research/owner-excess-dual/OwnerExcessDual.lean | tee /tmp/owner-dual.txt
+          python3 - <<'PY'
+          import re
+          text = open('/tmp/owner-dual.txt').read()
+          expected = {
+              'marginal_nonneg', 'marginal_superadditive', 'sum_marginal_le_owner',
+              'dual_assembly', 'partition_price_le_budget', 'row_dual_certificate', 'slope_support',
+          }
+          pattern = r"'Erdos460\.OwnerExcessDual\.(\w+)' depends on axioms: \[([^\]]*)\]"
+          matches = re.findall(pattern, text)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          assert len(matches) == len(expected) and {n for n, _ in matches} == expected
+          assert all(set(a.split(', ')) <= allowed for _, a in matches)
+          PY
+      - name: Exact rational fixtures and independent greedy replay
+        run: |
+          python3 research/owner-excess-dual/check.py
+          python3 -O research/owner-excess-dual/check.py

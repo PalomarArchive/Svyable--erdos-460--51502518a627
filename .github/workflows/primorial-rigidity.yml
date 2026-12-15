@@ -1,0 +1,38 @@
+name: Erdős #460 exact primorial rigidity
+on:
+  push:
+    paths:
+      - research/PrimorialRigidity.lean
+      - research/check-primorial-rigidity.sh
+      - research/check-shadow-rigidity.py
+      - research/AcquisitionFixedPoint.lean
+      - .github/workflows/primorial-rigidity.yml
+  pull_request:
+    paths:
+      - research/PrimorialRigidity.lean
+      - research/check-primorial-rigidity.sh
+      - research/check-shadow-rigidity.py
+      - research/AcquisitionFixedPoint.lean
+      - .github/workflows/primorial-rigidity.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exact-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: false
+          use-github-cache: false
+      - name: Exact-source kernel audit
+        run: bash research/check-primorial-rigidity.sh
