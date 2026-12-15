@@ -27,7 +27,7 @@ void scan(P y,U n){
   for(P i=head[a];i;i=links[i].next){P p=links[i].p;auto &s=st[p];if(!s.first)s.first=a;if(s.owner){assert(s.owner<a);if(!s.repeat)s.repeat=a;++hits;block=p;}}
   if(y<=23){bool ref=true;for(U v:direct)if(gcd(n-a,v)>1){ref=false;break;}assert(ref==!hits);if(ref)direct.push_back(n-a);}
   if(hits){++rejected;if(hits==1&&!st[block].priv)st[block].priv=a;}
-  else{if(a>1){assert(a>y);++selected;}for(P i=head[a];i=links[i].next){auto &s=st[links[i].p];assert(!s.owner);s.owner=a;}}
+  else{if(a>1){assert(a>y);++selected;}for(P i=head[a];i;i=links[i].next){auto &s=st[links[i].p];assert(!s.owner);s.owner=a;}}
  }
  Bounds mass,anchor,individual;U count=0,late=0,delayed=0,anchorheavy=0;P firstlate=0;vector<pair<P,P>> owned;
  for(P p=3;p<=z;p+=2){auto s=st[p];if(!s.priv||s.owner<=1)continue;assert(s.first&&s.first<=s.owner&&s.owner<s.repeat&&s.repeat<=s.priv&&s.priv<=d);assert((s.owner-s.first)%p==0&&(s.repeat-s.owner)%p==0&&(s.priv-s.owner)%p==0);++count;mass.add(1,p);single(anchor,p,s.first);single(individual,p,s.owner);if(s.first<s.owner)++delayed;if(U(s.first)>2*U(p))++anchorheavy;if(s.priv>s.repeat){++late;if(!firstlate)firstlate=p;}owned.push_back({s.owner,p});}
