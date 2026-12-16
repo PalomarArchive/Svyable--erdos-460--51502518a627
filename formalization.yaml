@@ -11,7 +11,7 @@ project:
     every B > 42.
   authors: ["Sven Hardy Benson"]
   responsible_maintainers: ["Sven Hardy Benson"]
-  license: "MIT AND Apache-2.0"
+  license: "MIT"
 classification:
   arxiv: ["math.NT"]
   msc2020: ["11A05", "11N37", "68V15"]
@@ -34,7 +34,11 @@ sources:
     license: "Apache-2.0"
     note: >-
       FC460Reference.lean and FC460Challenge.lean copy these definitions into
-      the namespace FCReference.Erdos460 and keep the Apache-2.0 header. The
+      the namespace FCReference.Erdos460 and keep the Apache-2.0 header and
+      licence text (LICENSES/Apache-2.0.txt). The project licence above is
+      MIT: it covers Sven Hardy Benson's proof modules, whose SPDX headers
+      and root LICENSE are MIT. The copied Formal Conjectures definitions
+      retain Apache-2.0, as recorded in this source entry. The
       definitions are unchanged at FC main 3bc39c3ca064f803f3c959ece04039846e6b3b33,
       where part (ii) is still marked open.
     author_endorsement: "not-contacted"
