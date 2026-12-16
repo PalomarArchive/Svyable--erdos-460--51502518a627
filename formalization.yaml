@@ -2,31 +2,97 @@
 version: "v0.4"
 project:
   name: "Erdős 460(ii): Nondivergence of the proper-only reciprocal sum"
-  description: "The exact negative answer for anchored strict offsets, with dyadic and arbitrarily late boundedness for both scan conventions."
+  description: >-
+    A negative answer to part (ii) of Erdős Problem 460 in the Formal
+    Conjectures formulation: the reciprocal sum over the greedy offsets a with
+    a prime p ≤ a dividing n − a does not tend to infinity. The proof gives,
+    in both scan conventions, an n in every dyadic interval (m, 2m] with
+    proper-only sum at most 84, and arbitrarily late n with sum at most B for
+    every B > 42.
   authors: ["Sven Hardy Benson"]
-  license: "MIT AND Apache-2.0"
   responsible_maintainers: ["Sven Hardy Benson"]
+  license: "MIT AND Apache-2.0"
 classification:
   arxiv: ["math.NT"]
   msc2020: ["11A05", "11N37", "68V15"]
 sources:
-  - title: "Erdős Problem 460, proper-only question"
+  - title: "Erdős Problem 460"
     id: "https://www.erdosproblems.com/460"
-    type: "web discussion"
-    location: "https://www.erdosproblems.com/460"
+    type: "web"
+    location: "Second question (sum restricted to a_i with n − a_i divisible by a prime ≤ a_i)"
     relationship: "formalizes"
+    note: >-
+      Original references: Erdős, Problems and results on combinatorial number
+      theory III (1977), p. 64; Erdős and Graham (1980), p. 91.
+    author_endorsement: "n/a"
+  - title: "Formal Conjectures, ErdosProblems/460.lean"
+    authors: ["The Formal Conjectures Authors"]
+    id: "https://github.com/google-deepmind/formal-conjectures/blob/a84bc00d47c5d147f24ff94f59c32c1509ceb188/FormalConjectures/ErdosProblems/460.lean"
+    type: "formalization"
+    location: "Erdos460.erdos_460.parts.ii and the definitions greedyPrefix, selected, Proper, properSum"
+    relationship: "adapts"
+    license: "Apache-2.0"
+    note: >-
+      FC460Reference.lean and FC460Challenge.lean copy these definitions into
+      the namespace FCReference.Erdos460 and keep the Apache-2.0 header. The
+      definitions are unchanged at FC main 3bc39c3ca064f803f3c959ece04039846e6b3b33,
+      where part (ii) is still marked open.
     author_endorsement: "not-contacted"
+  - title: "Erdős 460 v2 note"
+    authors: ["Paweł Chojecki"]
+    id: "https://www.ulam.ai/research/erdos-460-v2.pdf"
+    type: "other"
+    relationship: "background"
+    note: "Background on the rough/proper split. Not used in the proof."
+    author_endorsement: "not-contacted"
+related_formalizations:
+  - id: "https://github.com/Svyable/erdos-460/pull/124"
+    relationship: "builds-on"
+    note: >-
+      The elementary mean bound (head 1a2ead0ecd4fbc635edfbdf6655a706b94d1ce82)
+      is included here in full as ElementaryMean and its supporting modules.
 status:
-  scope: "Part (ii) only. The quantitative strengthening is derived from the previous elementary mean. No global upper bound or full-sum/rough-only resolution is claimed."
+  scope: >-
+    Part (ii) only: ¬ Tendsto (properSum true) atTop atTop, plus the dyadic
+    bound 84 and the late bound B > 42 for both scan conventions. Parts (i)
+    and (iii), the Erdős–Graham variant, and any pointwise or global upper
+    bound are not claimed.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
 automation:
   methods:
     - method: "agent"
-      models: ["ChatGPT"]
+      models: ["ChatGPT", "Claude"]
       framework: "Maintainer-directed AI-assisted Lean work"
-      tool_setup: "Lean 4, Mathlib, axiom audit, and Comparator workflow"
-  notes: "AI assistance materially contributed to proof development and formalization. No independent human referee review is claimed."
+      tool_setup: "Lean 4.36.0, Mathlib, GitHub Actions, axiom audit, Comparator with nanoda and con-ron"
+      prompting_notes: "Prove the exact Formal Conjectures part (ii) statement negatively and package it for verification."
+  notes: >-
+    AI agents materially contributed to the proof development, Lean code,
+    tests and documentation under Sven Hardy Benson's direction.
 fidelity:
-  divergences: "Finite positive offsets are strictly below n; offset 0 is anchored for the submitted negative endpoint; offset 1 is prescribed. The prime cutoff is inclusive."
+  divergences: >-
+    None in the definitions: they are the Formal Conjectures definitions
+    verbatim, in a fresh namespace. As there, positive offsets are strictly
+    below n, offset 0 is anchored (includeZero = true) for the submitted
+    endpoint, offset 1 is prescribed, and the prime bound p ≤ a is inclusive.
+    The supporting dyadic and late bounds also cover includeZero = false.
+review:
+  status: "self-assessed"
+  reviewers: ["none"]
+  notes: "Exact-head build, named axiom audit and Comparator replay run in CI. No independent peer review is claimed."
+alignment:
+  namespace: "FCReference.Erdos460"
+  statements:
+    - source: "Erdos460.erdos_460.parts.ii (negated)"
+      lean: "FCReference.Erdos460.erdos_460_parts_ii_neg"
+      module: "FC460Challenge"
+      status: "proved"
+    - source: "Dyadic bound 84, both conventions"
+      lean: "FCReference.Erdos460.properSum_dyadic"
+      module: "FC460Challenge"
+      status: "proved"
+    - source: "Arbitrarily late bound B > 42, both conventions"
+      lean: "FCReference.Erdos460.properSum_frequently_le"
+      module: "FC460Challenge"
+      status: "proved"

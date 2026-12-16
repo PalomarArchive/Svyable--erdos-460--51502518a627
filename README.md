@@ -11,14 +11,16 @@ lake env lean -DwarningAsError=true FC460Bridge.lean
 lake comparator --config comparator-fc460.json
 ```
 
-The CI workflow checks the exact head, audits five endpoints, then runs Comparator with nanoda and con-ron. A local proof replay on Lean 4.33.1 and Mathlib 0df444a verifies all five with only standard axioms. It is not a substitute for the exact-head Lean 4.36.0 workflow or independent replay.
+The CI workflow (`.github/workflows/fc460-proper.yml`) checks out the exact head, builds `FC460Bridge` on Lean 4.36.0 with the Mathlib commit pinned in `lake-manifest.json`, checks that five named endpoints use only `propext`, `Classical.choice` and `Quot.sound`, then runs Comparator with the nanoda and con-ron kernels. Use the run for the exact commit you submit.
 
 ## Sources and licenses
 
 - The earlier elementary mean bound is from [Svyable/erdos-460 #124](https://github.com/Svyable/erdos-460/pull/124), head 1a2ead0ecd4fbc635edfbdf6655a706b94d1ce82. The application to the literal finite scan uses injective reflection a ↦ n−a.
 - `FC460Reference.lean` and `FC460Challenge.lean` derive their definitions from the [Formal Conjectures statement](https://github.com/google-deepmind/formal-conjectures/blob/a84bc00d47c5d147f24ff94f59c32c1509ceb188/FormalConjectures/ErdosProblems/460.lean), keeping its Apache-2.0 notice and putting the declarations in a fresh namespace. The challenge imports Mathlib only. Its three statement placeholders are deliberate and are not imported by the solution.
 - See the [Erdős Problems discussion](https://www.erdosproblems.com/forum/thread/460) and [Paweł Chojecki's note](https://www.ulam.ai/research/erdos-460-v2.pdf) for background and the rough/proper distinction. No historical priority or author endorsement is claimed.
-- The proof code follows the repository’s MIT license. The copied definitions retain Apache-2.0; both license texts are included. AI-assisted work under Sven Hardy Benson's direction.
+- Licences: every proof module carries an `SPDX-License-Identifier: MIT` header and is covered by `LICENSE`. `FC460Reference.lean` and `FC460Challenge.lean` keep the Formal Conjectures Apache-2.0 header and add a notice of what was changed; the licence text is in `LICENSES/Apache-2.0.txt`. The package licence expression is `MIT AND Apache-2.0`. Mathlib keeps its own Apache-2.0 licence.
+- The copied definitions are unchanged at current FC main [3bc39c3](https://github.com/google-deepmind/formal-conjectures/blob/3bc39c3ca064f803f3c959ece04039846e6b3b33/FormalConjectures/ErdosProblems/460.lean), where part (ii) is still marked open.
+- AI-assisted work under Sven Hardy Benson's direction; see `formalization.yaml`.
 
 ## FC handoff (after registry verification)
 

@@ -1,3 +1,7 @@
+/-
+Copyright 2026 Sven Hardy Benson
+SPDX-License-Identifier: MIT
+-/
 module
 public import ElementaryCharge
 public import ElementaryTail

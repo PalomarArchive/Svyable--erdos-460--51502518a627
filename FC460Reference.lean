@@ -13,6 +13,13 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 -/
+
+/-
+Modified by Sven Hardy Benson, 2026: definitions copied from
+FormalConjectures/ErdosProblems/460.lean (commit a84bc00d47c5d147f24ff94f59c32c1509ceb188)
+into the namespace FCReference.Erdos460; the FormalConjecturesUtil import, the
+problem statements and their attributes were removed.
+-/
 module
 public import Mathlib
 @[expose] public section
